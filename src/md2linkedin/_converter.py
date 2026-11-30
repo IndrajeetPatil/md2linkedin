@@ -96,12 +96,21 @@ def _stays_plain(char: str, table: dict[int, int | str]) -> bool:
     )
 
 
+def _is_edge(char: str) -> bool:
+    """Report whether a character is punctuation or a symbol, such as a quote."""
+    return unicodedata.category(char)[0] in {"P", "S"}
+
+
 def _trim_word(word: str) -> str:
-    """Strip the punctuation and symbols around a word, such as quotes."""
-    start, end = 0, len(word)
-    while start < end and unicodedata.category(word[start])[0] in "PS":
+    """Strip the punctuation and symbols around a word with a letter in it.
+
+    The letter stops both scans, so neither needs a bound.
+    """
+    start = 0
+    while _is_edge(word[start]):
         start += 1
-    while end > start and unicodedata.category(word[end - 1])[0] in "PS":
+    end = len(word)
+    while _is_edge(word[end - 1]):
         end -= 1
     return word[start:end]
 
@@ -418,8 +427,8 @@ class Renderer:
 def _render(
     text: str,
     *,
-    preserve_links: bool,
     monospace_code: bool,
+    preserve_links: bool = False,
     mark_plain: bool = False,
 ) -> Renderer:
     """Parse Markdown and render it, returning the finished renderer."""
@@ -517,12 +526,7 @@ def find_unstyled(text: str, *, monospace_code: bool = True) -> list[str]:
     """
     if not text.strip():
         return []
-    renderer = _render(
-        text,
-        preserve_links=False,
-        monospace_code=monospace_code,
-        mark_plain=True,
-    )
+    renderer = _render(text, monospace_code=monospace_code, mark_plain=True)
     # Words are split in the finished text, so a word that inline markup
     # breaks into several text nodes is still one word.
     words = (

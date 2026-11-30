@@ -25,6 +25,10 @@
   `make hooks` (`prek` hooks from `prek.toml`) must pass before committing.
 - After changing `docs/`, `README.md`, `CHANGELOG.md`, `mkdocs.yml` or a public
   docstring, also run `make build-docs`, a strict build that fails on warnings.
+- After changing `src/`, also run `make mutation-test` and kill every
+  survivor. CI runs it only weekly and on PRs that touch `pyproject.toml`,
+  `Makefile` or `uv.lock`, so the next release PR is otherwise the first to
+  fail on it.
 - Reference `IndrajeetPatil/workflows` reusable workflows as `@main`, never a
   commit SHA. The owner maintains them and is the only person who can
   contribute to this repository, so there is no external-contributor risk, and

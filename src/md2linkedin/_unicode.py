@@ -70,15 +70,15 @@ def _build_table(
     upper: int,
     lower: int,
     digit: int | None = None,
-    greek_upper: int | None = None,
-    greek_lower: int | None = None,
+    greek: tuple[int, int] | None = None,
 ) -> dict[int, int | str]:
     """Build a :meth:`str.translate` table for one Unicode style block.
 
     The table is derived from the codepoints of the block's styled ``A``,
-    ``a``, ``0``, ``Α`` and ``α``. *digit* is ``None`` for the italic blocks,
-    which have no digits, and the Greek bases are ``None`` for monospace,
-    which has no Greek. Characters absent from the table are left unchanged.
+    ``a``, ``0``, and the styled ``Α`` and ``α`` in *greek*. *digit* is
+    ``None`` for the italic blocks, which have no digits, and *greek* is
+    ``None`` for monospace, which has no Greek. Characters absent from the
+    table are left unchanged.
 
     Unicode has no styled forms of accented letters, so each precomposed Latin
     or Greek letter maps to its NFD form with the base letter styled: ``é``
@@ -90,7 +90,8 @@ def _build_table(
     blocks = [(string.ascii_uppercase, upper), (string.ascii_lowercase, lower)]
     if digit is not None:
         blocks.append((string.digits, digit))
-    if greek_upper is not None and greek_lower is not None:
+    if greek is not None:
+        greek_upper, greek_lower = greek
         blocks += [(_GREEK_UPPERCASE, greek_upper), (_GREEK_LOWERCASE, greek_lower)]
     table: dict[int, int | str] = {
         ord(char): base + offset
@@ -109,22 +110,19 @@ _SANS_BOLD_TABLE = _build_table(
     _SANS_BOLD_UPPER,
     _SANS_BOLD_LOWER,
     _SANS_BOLD_DIGIT,
-    _SANS_BOLD_GREEK_UPPER,
-    _SANS_BOLD_GREEK_LOWER,
+    (_SANS_BOLD_GREEK_UPPER, _SANS_BOLD_GREEK_LOWER),
 )
 _SANS_ITALIC_TABLE = _build_table(
     _SANS_ITALIC_UPPER,
     _SANS_ITALIC_LOWER,
     None,
-    _ITALIC_GREEK_UPPER,
-    _ITALIC_GREEK_LOWER,
+    (_ITALIC_GREEK_UPPER, _ITALIC_GREEK_LOWER),
 )
 _SANS_BOLD_ITALIC_TABLE = _build_table(
     _SANS_BOLD_ITALIC_UPPER,
     _SANS_BOLD_ITALIC_LOWER,
     None,
-    _SANS_BOLD_ITALIC_GREEK_UPPER,
-    _SANS_BOLD_ITALIC_GREEK_LOWER,
+    (_SANS_BOLD_ITALIC_GREEK_UPPER, _SANS_BOLD_ITALIC_GREEK_LOWER),
 )
 _MONOSPACE_TABLE = _build_table(_MONOSPACE_UPPER, _MONOSPACE_LOWER, _MONOSPACE_DIGIT)
 

@@ -915,12 +915,20 @@ class TestFindUnstyled:
             pytest.param("**𝗛𝗲𝗹𝗹𝗼 ℎ**", [], id="already-styled"),
             # comrak turns NUL into U+FFFD, so it can never pass for the mark.
             pytest.param("**Hello\0**", [], id="nul-in-source"),
+            pytest.param("**«««Привет»»»**", ["Привет"], id="many-quotes"),
+            pytest.param("**+Привет€**", ["Привет"], id="symbols"),
+            pytest.param("<strong>x<em>При</em></strong>", ["xПри"], id="ascii-part"),
+            pytest.param("**[Привет](https://example.com)**", ["Привет"], id="link"),
             pytest.param("देवनागरी `code`", [], id="plain-text-is-not-styled"),
             pytest.param(" \n", [], id="blank"),
         ],
     )
     def test_finds_words(self, markdown: str, expected: list[str]) -> None:
         assert find_unstyled(markdown) == expected
+
+    def test_renderer_styles_unless_marking(self) -> None:
+        # ``convert`` relies on the renderer styling by default.
+        assert _render("<strong>Привет é</strong>") == "Привет 𝗲\u0301"
 
     def test_plain_code_is_not_listed(self) -> None:
         assert find_unstyled("`Привет`", monospace_code=False) == []
