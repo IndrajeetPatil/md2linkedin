@@ -67,7 +67,8 @@ class TestBuildTable:
         assert _build_table(0x100, 0x200).get(ord(char)) == expected
 
     def test_greek_letters_map_when_bases_given(self) -> None:
-        table = _build_table(0x100, 0x200, None, 0x300, 0x400)
+        table = _build_table(0x100, 0x200, None, (0x300, 0x400))
+        assert table[ord("A")] == 0x100
         # ``ϴ`` takes the slot of the unassigned U+03A2, so ``Σ`` stays at 18.
         assert [table[ord(c)] for c in "ΑΡϴΣΩ"] == [0x300, 0x310, 0x311, 0x312, 0x318]
         assert [table[ord(c)] for c in "αρςσω"] == [0x400, 0x410, 0x411, 0x412, 0x418]
