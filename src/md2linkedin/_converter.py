@@ -11,6 +11,7 @@ the enclosing tags applied.
 __lazy_modules__ = ["comrak", "selectolax.lexbor"]
 
 import re
+import unicodedata
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Literal
@@ -19,10 +20,10 @@ import comrak
 from selectolax.lexbor import LexborHTMLParser, LexborNode
 
 from ._unicode import (
-    to_monospace,
-    to_sans_bold,
-    to_sans_bold_italic,
-    to_sans_italic,
+    _MONOSPACE_TABLE,
+    _SANS_BOLD_ITALIC_TABLE,
+    _SANS_BOLD_TABLE,
+    _SANS_ITALIC_TABLE,
 )
 
 _ENCODING = "utf-8"
@@ -76,6 +77,35 @@ class _ListLevel:
     number: int
 
 
+# Marks each letter that a style leaves plain when ``find_unstyled`` renders.
+# comrak turns NUL in its input into U+FFFD, so no source text can carry one.
+_PLAIN_MARK = "\0"
+
+
+def _stays_plain(char: str, table: dict[int, int | str]) -> bool:
+    """Report whether a style leaves a letter plain for want of a styled form.
+
+    Letters that are styled already, such as pasted Mathematical
+    Alphanumeric letters or ``ℎ``, decompose with a ``<font>`` tag and need
+    no styled form.
+    """
+    return (
+        char.isalpha()
+        and ord(char) not in table
+        and not unicodedata.decomposition(char).startswith("<font>")
+    )
+
+
+def _trim_word(word: str) -> str:
+    """Strip the punctuation and symbols around a word, such as quotes."""
+    start, end = 0, len(word)
+    while start < end and unicodedata.category(word[start])[0] in "PS":
+        start += 1
+    while end > start and unicodedata.category(word[end - 1])[0] in "PS":
+        end -= 1
+    return word[start:end]
+
+
 def _list_start(node: LexborNode) -> int:
     """Read the first number of an ordered list, defaulting to one."""
     start = node.attributes.get("start")
@@ -107,8 +137,17 @@ def _follows_a_cell(node: LexborNode) -> bool:
 class Renderer:
     """Renders a parsed HTML tree as LinkedIn-ready styled plain text."""
 
-    def __init__(self, *, preserve_links: bool, monospace_code: bool) -> None:
+    def __init__(
+        self,
+        *,
+        preserve_links: bool,
+        monospace_code: bool,
+        mark_plain: bool = False,
+    ) -> None:
         self.preserve_links: bool = preserve_links
+        # Write styled text unstyled, with ``_PLAIN_MARK`` before each letter
+        # the style would leave plain, for ``find_unstyled`` to collect.
+        self.mark_plain: bool = mark_plain
         # Code is just another style tag when it is to be monospaced, and plain
         # text, like any tag without a style, when it is not.
         self.style_tags: dict[str, _Style] = (
@@ -185,20 +224,31 @@ class Renderer:
         # Unicode has no monospace bold, italic or capitals, so monospace takes
         # precedence over the other styles rather than being mapped over them.
         if "monospace" in self.styles:
-            self._write(to_monospace(text))
-            return
-        styled = text
-        if "upper" in self.styles:
-            styled = styled.upper()
-
-        if "bold" in self.styles and "italic" in self.styles:
-            styled = to_sans_bold_italic(styled)
-        elif "bold" in self.styles:
-            styled = to_sans_bold(styled)
-        elif "italic" in self.styles:
-            styled = to_sans_italic(styled)
-
-        self._write(styled)
+            table = _MONOSPACE_TABLE
+        else:
+            if "upper" in self.styles:
+                text = text.upper()
+            if "bold" in self.styles and "italic" in self.styles:
+                table = _SANS_BOLD_ITALIC_TABLE
+            elif "bold" in self.styles:
+                table = _SANS_BOLD_TABLE
+            elif "italic" in self.styles:
+                table = _SANS_ITALIC_TABLE
+            else:
+                self._write(text)
+                return
+        if not self.mark_plain:
+            self._write(text.translate(table))
+        elif text.isascii():
+            # Every ASCII letter has a styled form.
+            self._write(text)
+        else:
+            self._write(
+                "".join(
+                    _PLAIN_MARK + char if _stays_plain(char, table) else char
+                    for char in text
+                ),
+            )
 
     # ── tags ──────────────────────────────────────────────────────────────────
 
@@ -365,6 +415,43 @@ class Renderer:
             self._write(f"[{text}]({link.url}{title})")
 
 
+def _render(
+    text: str,
+    *,
+    preserve_links: bool,
+    monospace_code: bool,
+    mark_plain: bool = False,
+) -> Renderer:
+    """Parse Markdown and render it, returning the finished renderer."""
+    render_options = comrak.RenderOptions()
+    render_options.compact_html = True
+    # Raw HTML is passed through to the parser below, which reads the text out
+    # of it. Nothing is ever rendered as HTML, so nothing can be injected.
+    render_options.unsafe_ = True
+
+    extensions = comrak.ExtensionOptions()
+    extensions.strikethrough = True
+    extensions.table = True
+    extensions.autolink = True
+    # ``==text==`` becomes ``<mark>``, which the renderer unwraps like any
+    # other tag it has no style for, so the markers do not reach the output.
+    extensions.highlight = True
+
+    html = comrak.render_markdown(
+        text,
+        extension_options=extensions,
+        render_options=render_options,
+    )
+
+    renderer = Renderer(
+        preserve_links=preserve_links,
+        monospace_code=monospace_code,
+        mark_plain=mark_plain,
+    )
+    renderer.render(LexborHTMLParser(html).root)
+    return renderer
+
+
 def convert(
     text: str,
     *,
@@ -389,35 +476,61 @@ def convert(
     if not text.strip():
         return ""
 
-    render_options = comrak.RenderOptions()
-    render_options.compact_html = True
-    # Raw HTML is passed through to the parser below, which reads the text out
-    # of it. Nothing is ever rendered as HTML, so nothing can be injected.
-    render_options.unsafe_ = True
-
-    extensions = comrak.ExtensionOptions()
-    extensions.strikethrough = True
-    extensions.table = True
-    extensions.autolink = True
-    # ``==text==`` becomes ``<mark>``, which the renderer unwraps like any
-    # other tag it has no style for, so the markers do not reach the output.
-    extensions.highlight = True
-
-    html = comrak.render_markdown(
-        text,
-        extension_options=extensions,
-        render_options=render_options,
+    out = "".join(
+        _render(text, preserve_links=preserve_links, monospace_code=monospace_code).out,
     )
-
-    tree = LexborHTMLParser(html)
-    renderer = Renderer(
-        preserve_links=preserve_links,
-        monospace_code=monospace_code,
-    )
-    out = renderer.render(tree.root)
     # An item that holds nothing but a nested list leaves its marker alone on
     # a line; no line is meant to end in blank space.
     return _TRAILING_SPACE.sub("", out).strip() + "\n"
+
+
+def find_unstyled(text: str, *, monospace_code: bool = True) -> list[str]:
+    """List the styled words that keep plain letters in the converted text.
+
+    Unicode has bold, italic, and monospace letters only for Latin, Greek
+    (no monospace), and digits (no italic). Letters of every other script,
+    such as Cyrillic, Arabic, Devanagari, Chinese, Japanese, or Korean, and a
+    few Latin letters such as ``ß``, have no styled form, so :func:`convert`
+    leaves them plain inside bold, italic, headings, and code. Use this to
+    warn the writer before they post.
+
+    Args:
+        text: The Markdown source string.
+        monospace_code: Whether code is styled, as in :func:`convert`. When
+            ``False``, code is plain anyway, so its words are not listed.
+
+    Returns:
+        The words with plain letters, stripped of surrounding punctuation, in
+        order of first appearance and without repeats. Words in an H1 are
+        listed in capitals, as :func:`convert` writes them.
+
+    Examples:
+        >>> find_unstyled("**देवनागरी** (Devanagari) *script*")
+        ['देवनागरी']
+
+        >>> find_unstyled("`Привет` and **Ωμέγα**")
+        ['Привет']
+
+        >>> find_unstyled("`Привет`", monospace_code=False)
+        []
+
+    """
+    if not text.strip():
+        return []
+    renderer = _render(
+        text,
+        preserve_links=False,
+        monospace_code=monospace_code,
+        mark_plain=True,
+    )
+    # Words are split in the finished text, so a word that inline markup
+    # breaks into several text nodes is still one word.
+    words = (
+        _trim_word(word.replace(_PLAIN_MARK, ""))
+        for word in "".join(renderer.out).split()
+        if _PLAIN_MARK in word
+    )
+    return list(dict.fromkeys(words))
 
 
 def convert_file(

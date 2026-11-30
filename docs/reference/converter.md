@@ -6,6 +6,8 @@
 
 ::: md2linkedin.convert_file
 
+::: md2linkedin.find_unstyled
+
 ## Unicode Mapping
 
 ::: md2linkedin.apply_style

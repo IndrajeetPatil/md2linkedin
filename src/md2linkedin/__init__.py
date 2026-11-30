@@ -6,6 +6,9 @@ The package exposes two main entry points:
 * :func:`convert_file` — read a ``.md`` file, convert it, and write a
   ``.linkedin.txt`` output file.
 
+:func:`find_unstyled` lists the styled words whose letters Unicode cannot
+style, such as words in Devanagari or Chinese.
+
 Lower-level Unicode mapping utilities (:func:`to_sans_bold`,
 :func:`to_sans_italic`, :func:`to_sans_bold_italic`, :func:`to_monospace`,
 :func:`apply_style`) are also public for programmatic use.
@@ -15,7 +18,7 @@ from __future__ import annotations
 
 from importlib.metadata import version
 
-from ._converter import convert, convert_file
+from ._converter import convert, convert_file, find_unstyled
 from ._unicode import (
     apply_style,
     to_monospace,
@@ -31,6 +34,7 @@ __all__ = [
     "apply_style",
     "convert",
     "convert_file",
+    "find_unstyled",
     "to_monospace",
     "to_sans_bold",
     "to_sans_bold_italic",
