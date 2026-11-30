@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.7.0] — 2026-11-30
+
 ### Added
 
 - Greek letters take bold and bold-italic styling in sans-serif, and italic
@@ -24,6 +26,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   Chinese, Japanese, and Korean, have no styled Unicode letters, so they stay
   plain inside bold, italic, headings, and code, and why md2linkedin can't
   change that.
+
+- The README points readers to the browser-based
+  [LinkedIn post formatter](https://www.indrapatil.com/linkedin-post-formatter/),
+  and the README's Python example runs in the browser on the documentation
+  site.
 
 ## [0.6.0] — 2026-11-11
 
