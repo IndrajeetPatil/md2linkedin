@@ -682,6 +682,12 @@ class TestConvert:
                 "𝗰𝗮𝗳𝗲\u0301 résumé\n",
                 id="unstyled_accented_characters_pass_through",
             ),
+            pytest.param("**Ωμέγα**", "𝝮𝝻𝝴\u0301𝝲𝝰\n", id="greek_is_styled"),
+            pytest.param(
+                "**देवनागरी** *日本語* ***한국어***",
+                "देवनागरी 日本語 한국어\n",
+                id="scripts_without_styled_forms_pass_through",
+            ),
         ],
     )
     def test_passthrough(self, markdown: str, expected: str) -> None:

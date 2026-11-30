@@ -66,6 +66,18 @@ class TestBuildTable:
     ) -> None:
         assert _build_table(0x100, 0x200).get(ord(char)) == expected
 
+    def test_greek_letters_map_when_bases_given(self) -> None:
+        table = _build_table(0x100, 0x200, None, 0x300, 0x400)
+        # ``ϴ`` takes the slot of the unassigned U+03A2, so ``Σ`` stays at 18.
+        assert [table[ord(c)] for c in "ΑΡϴΣΩ"] == [0x300, 0x310, 0x311, 0x312, 0x318]
+        assert [table[ord(c)] for c in "αρςσω"] == [0x400, 0x410, 0x411, 0x412, 0x418]
+        assert table[ord("ά")] == "\u0400\u0301"
+        assert table[ord("ἄ")] == "\u0400\u0313\u0301"
+
+    def test_greek_omitted_when_bases_are_none(self) -> None:
+        table = _build_table(0x100, 0x200)
+        assert not any(ord(c) in table for c in "Ωωάἄ")
+
     def test_every_decomposable_latin_letter_is_mapped(self) -> None:
         # Guards the hard-coded Latin ranges: a letter composed of an ASCII
         # base and marks outside them would silently lose its styling.
@@ -94,6 +106,8 @@ class TestToSansBold:
             pytest.param("Ärger", "𝗔\u0308𝗿𝗴𝗲𝗿", id="uppercase-accented"),
             pytest.param("u\u0308", "𝘂\u0308", id="already-decomposed"),
             pytest.param("Hello, World 123!", "𝗛𝗲𝗹𝗹𝗼, 𝗪𝗼𝗿𝗹𝗱 𝟭𝟮𝟯!", id="sentence"),
+            pytest.param("ΑΩ αςω ϴ", "𝝖𝝮 𝝰𝞁𝞈 𝝧", id="greek"),
+            pytest.param("Ωμέγα", "𝝮𝝻𝝴\u0301𝝲𝝰", id="greek-accented"),
         ],
     )
     def test_converts(self, text: str, expected: str) -> None:
@@ -110,6 +124,8 @@ class TestToSansItalic:
             pytest.param("123", "123", id="digits-unchanged"),
             pytest.param("café", "𝘤𝘢𝘧𝘦\u0301", id="accented"),
             pytest.param("Hello World!", "𝘏𝘦𝘭𝘭𝘰 𝘞𝘰𝘳𝘭𝘥!", id="sentence"),
+            # No sans-serif italic Greek in Unicode, so serif italic stands in
+            pytest.param("Ωμέγα", "𝛺𝜇𝜀\u0301𝛾𝛼", id="greek"),
         ],
     )
     def test_converts(self, text: str, expected: str) -> None:
@@ -125,6 +141,7 @@ class TestToSansBoldItalic:
             pytest.param("123", "123", id="digits-unchanged"),
             pytest.param("café", "𝙘𝙖𝙛𝙚\u0301", id="accented"),
             pytest.param("Hello World!", "𝙃𝙚𝙡𝙡𝙤 𝙒𝙤𝙧𝙡𝙙!", id="sentence"),
+            pytest.param("Ωμέγα", "𝞨𝞵𝞮\u0301𝞬𝞪", id="greek"),
         ],
     )
     def test_converts(self, text: str, expected: str) -> None:
@@ -155,7 +172,12 @@ class TestToMonospace:
         pytest.param("ß ł 🎉 🚀", id="non-ascii"),
         # Hangul syllables have canonical decompositions too, but into jamo,
         # not ASCII letters, so they must stay composed.
-        pytest.param("한글 Ωμέγα ё", id="non-latin-scripts"),
+        pytest.param("한글 ё", id="hangul-and-cyrillic"),
+        # No Unicode style block has letters for these scripts at all.
+        pytest.param(
+            "देवनागरी 日本語 かな 中文 العربية עברית",
+            id="unstyleable-scripts",
+        ),
         # Punctuation fills the ASCII gaps around the letters and digits (``@``
         # before ``A``, ``[`` after ``Z``, ``:`` after ``9``, ...), so a table
         # that maps one character too many beside a range changes this string.
@@ -176,6 +198,10 @@ def test_unmapped_characters_pass_through(
     text: str,
 ) -> None:
     assert func(text) == text
+
+
+def test_greek_has_no_monospace_form() -> None:
+    assert to_monospace("Ωμέγα") == "Ωμέγα"
 
 
 class TestApplyStyle:

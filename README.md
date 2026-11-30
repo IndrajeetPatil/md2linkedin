@@ -114,12 +114,14 @@ md2linkedin post.md --no-monospace-code
 - **Backslash escapes**: resolved (`\*` → `*`)
 - **Windows line endings**: normalised automatically
 - **Accented letters**: styled like the letters around them (`**Grüße**` → 𝗚𝗿𝘂̈ß𝗲); `ß`, `ł` and other letters with no ASCII base stay plain
+- **Greek**: bold and bold-italic in sans-serif (`**Ωμέγα**` → 𝝮𝝻𝝴́𝝲𝝰), italic in serif, the closest Unicode has; code stays plain
 - **Emojis & other scripts**: pass through unchanged — no accidental corruption
 
 ## Limitations
 
 Styling relies on Unicode Mathematical Alphanumeric Symbols, which has trade-offs:
 
+- **Other scripts**: Unicode has styled letters only for Latin, Greek, and digits, so text in every other script (Cyrillic, Arabic, Hebrew, Devanagari and other Indic scripts, Thai, Chinese, Japanese, Korean, …) stays plain inside bold, italic, headings, and code. md2linkedin cannot fix this: the characters it would need do not exist, and LinkedIn posts have no other way to carry formatting. See [Scripts without styled letters](https://www.indrapatil.com/md2linkedin/advanced/#scripts-without-styled-letters).
 - **Code blocks**: LinkedIn's proportional font does not keep monospace Unicode characters fixed-width, so indentation and column alignment often break.
 - **Tables**: for the same reason, flattened table columns do not line up; rewrite wide tables as lists.
 - **Accessibility**: screen readers often spell out each styled character (e.g. "mathematical sans-serif bold b") instead of reading whole words.
