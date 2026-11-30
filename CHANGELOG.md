@@ -7,6 +7,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- Greek letters take bold and bold-italic styling in sans-serif, and italic
+  styling in serif, the only italic Greek Unicode has, instead of staying
+  plain. Accented Greek letters keep their marks as combining characters.
+  Greek code stays plain, because Unicode has no monospace Greek.
+
+### Documentation
+
+- Explain that scripts other than Latin and Greek, such as Devanagari,
+  Chinese, Japanese, and Korean, have no styled Unicode letters, so they stay
+  plain inside bold, italic, headings, and code, and why md2linkedin can't
+  change that.
+
 ## [0.6.0] — 2026-11-11
 
 ### Fixed

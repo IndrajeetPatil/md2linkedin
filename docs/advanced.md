@@ -105,6 +105,7 @@ apply_style("Hiring!", "bold")  # 𝗛𝗶𝗿𝗶𝗻𝗴!
 | `&amp;` / `&gt;` etc.                     | Decoded to `&` / `>`                   |
 | `\*` backslash escapes                    | Resolved to literal `*`                |
 | Accented letters inside a style          | Styled base letter + combining mark    |
+| Greek inside a style                      | Styled, except in code                 |
 | `ß`, `ł`, emojis, other scripts           | Passed through unchanged               |
 | Digits inside bold                        | Also converted (`**123**` → `𝟭𝟮𝟯`)     |
 | Digits inside italic / bold-italic        | Unchanged: Unicode has no such digits  |
@@ -115,6 +116,28 @@ nowhere to put their output: task-list checkboxes stay as the literal text
 `[ ]` / `[x]` in front of the bullet, and footnotes are read as ordinary link
 syntax, so `text[^1]` becomes `text^1` and the `[^1]: …` definition is
 consumed. Strip both before converting if you need them gone.
+
+### Scripts without styled letters
+
+md2linkedin can only style a character if Unicode has a styled version of it.
+The [Mathematical Alphanumeric Symbols](https://en.wikipedia.org/wiki/Mathematical_Alphanumeric_Symbols)
+block was made for mathematical notation, so it covers just these:
+
+| Characters     | Bold | Italic | Bold-italic | Monospace |
+|----------------|------|--------|-------------|-----------|
+| Latin `A`–`z`  | Yes  | Yes    | Yes         | Yes       |
+| Digits `0`–`9` | Yes  | No     | No          | Yes       |
+| Greek `Α`–`ω`  | Yes  | Serif  | Yes         | No        |
+
+Everything else, including Cyrillic, Arabic, Hebrew, Devanagari and the
+other Indic scripts, Thai, Chinese, Japanese, and Korean, has no styled
+letters. Unicode has no combining "bold" mark either. Text in these scripts
+passes through unchanged, so `**देवनागरी**` stays `देवनागरी`.
+
+This can't be fixed in md2linkedin: the characters it would need don't exist,
+and LinkedIn posts are plain text, with no other way to carry formatting. To
+make such text stand out, use the means plain text has, such as a line of its
+own, a heading line in a styled script, or an emoji.
 
 ---
 
