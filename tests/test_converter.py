@@ -11,7 +11,8 @@ from typing import TypedDict
 import pytest
 from selectolax.lexbor import LexborHTMLParser
 
-from md2linkedin._converter import Renderer, convert, convert_file
+import md2linkedin
+from md2linkedin._converter import Renderer, convert, convert_file, find_unstyled
 
 _RULE = "━" * 40
 
@@ -890,3 +891,34 @@ print(loaded())
         text=True,
     )
     assert result.stdout.splitlines() == ["[False, False]", "[True, True]"]
+
+
+# ── find_unstyled ─────────────────────────────────────────────────────────────
+
+
+class TestFindUnstyled:
+    @pytest.mark.parametrize(
+        ("markdown", "expected"),
+        [
+            pytest.param("**देवनागरी** (Devanagari)", ["देवनागरी"], id="devanagari"),
+            pytest.param("*日本語* ***한국어***", ["日本語", "한국어"], id="cjk"),
+            pytest.param("**«Привет»,** **Привет**", ["Привет"], id="trimmed-unique"),
+            pytest.param("**Grüße**", ["Grüße"], id="sharp-s"),
+            # H1 capitals turn ``ß`` into ``SS``, which has a styled form.
+            pytest.param("# Grüße", [], id="sharp-s-in-h1"),
+            pytest.param("## Привет", ["Привет"], id="heading"),
+            pytest.param("| Привет |\n|---|\n| Привет |", ["Привет"], id="table-head"),
+            pytest.param("**Ωμέγα** `Ωμέγα`", ["Ωμέγα"], id="greek-in-code-only"),
+            pytest.param("**café** 🎉 **🎉 1.5**", [], id="styleable"),
+            pytest.param("देवनागरी `code`", [], id="plain-text-is-not-styled"),
+            pytest.param(" \n", [], id="blank"),
+        ],
+    )
+    def test_finds_words(self, markdown: str, expected: list[str]) -> None:
+        assert find_unstyled(markdown) == expected
+
+    def test_plain_code_is_not_listed(self) -> None:
+        assert find_unstyled("`Привет`", monospace_code=False) == []
+
+    def test_is_public(self) -> None:
+        assert md2linkedin.find_unstyled is find_unstyled

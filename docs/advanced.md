@@ -139,6 +139,15 @@ and LinkedIn posts are plain text, with no other way to carry formatting. To
 make such text stand out, use the means plain text has, such as a line of its
 own, a heading line in a styled script, or an emoji.
 
+To warn before posting, `find_unstyled()` lists the styled words that keep
+plain letters:
+
+```python
+from md2linkedin import find_unstyled
+
+find_unstyled("**देवनागरी** (Devanagari) *script*")  # ['देवनागरी']
+```
+
 ---
 
 ## How Conversion Works

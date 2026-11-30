@@ -14,6 +14,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   plain. Accented Greek letters keep their marks as combining characters.
   Greek code stays plain, because Unicode has no monospace Greek.
 
+- `find_unstyled()` lists the words in bold, italic, headings, and code that
+  keep plain letters because Unicode has no styled form of them, such as
+  words in Devanagari or Chinese, so apps can warn before posting.
+
 ### Documentation
 
 - Explain that scripts other than Latin and Greek, such as Devanagari,
