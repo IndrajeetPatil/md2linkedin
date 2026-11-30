@@ -910,6 +910,11 @@ class TestFindUnstyled:
             pytest.param("| Привет |\n|---|\n| Привет |", ["Привет"], id="table-head"),
             pytest.param("**Ωμέγα** `Ωμέγα`", ["Ωμέγα"], id="greek-in-code-only"),
             pytest.param("**café** 🎉 **🎉 1.5**", [], id="styleable"),
+            pytest.param("**При<span>вет</span>**", ["Привет"], id="split-by-markup"),
+            pytest.param("**При**вет Привет", ["Привет"], id="partly-styled"),
+            pytest.param("**𝗛𝗲𝗹𝗹𝗼 ℎ**", [], id="already-styled"),
+            # comrak turns NUL into U+FFFD, so it can never pass for the mark.
+            pytest.param("**Hello\0**", [], id="nul-in-source"),
             pytest.param("देवनागरी `code`", [], id="plain-text-is-not-styled"),
             pytest.param(" \n", [], id="blank"),
         ],
