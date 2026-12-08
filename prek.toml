@@ -33,14 +33,14 @@ id = "ruff-format"
 
 [[repos]]
 repo = "https://github.com/astral-sh/ty-pre-commit"
-rev = "004647638a470595d07264d09d135adc6682be41" # frozen: v0.0.111
+rev = "22c2950f1fa39cfbf1d44b790dbf624c9ca032c8" # frozen: v1.3.0
 
 [[repos.hooks]]
 id = "ty"
 
 [[repos]]
 repo = "https://github.com/Apakottur/unref-pre-commit"
-rev = "4310b723fdfd8aee12b897cdf9a120c54ec35050" # frozen: v0.5.1
+rev = "6500ade51fb317d0d2b5c2b40ec15b1ef3918b6f" # frozen: v0.6.5
 
 [[repos.hooks]]
 id = "unref"
