@@ -188,9 +188,6 @@ mutate_only_covered_lines = true
 # When a mutant survives, the answer is a test that kills it, or source that
 # cannot express the mutation in the first place.
 
-[tool.ty.src]
-exclude = [".venv", "build", "dist", "docs"]
-
 [tool.ty.environment]
 python-version = "3.12"
 
