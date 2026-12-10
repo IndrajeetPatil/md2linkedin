@@ -25,26 +25,33 @@ from the developer's machine.
 
 1. Verify `gh` authentication, fetch and prune `origin`, and inspect the working
    tree. Preserve unrelated local changes. If necessary, use a clean worktree.
+
 2. Start from the latest `origin/main`. Confirm that the version in
    `pyproject.toml`, the latest GitHub release tag, and the latest PyPI release
    describe the expected current stable version. Versions and tags use the
    unprefixed `x.y.z` form; do not add a `v` prefix.
+
 3. Use the current `uv` CLI to preview the requested semantic version bump and
    capture the computed version:
 
    ```bash
    uv version --bump <patch|minor|major> --dry-run
    ```
+
 4. Create a `release-x.y.z` branch for the computed version.
+
 5. Apply the bump with `uv version --bump <patch|minor|major>`. Keep the project
    entry in `uv.lock` synchronized; never edit the lockfile by hand.
+
 6. Review commits and merged pull requests since the latest release. Add a dated
    version section at the top of `CHANGELOG.md` using its existing Keep a
    Changelog categories and style. Include every user-facing change and do not
    invent entries.
+
 7. Prepare a release-notes file whose Markdown content exactly matches the new
    changelog entry, excluding only the changelog heading when necessary for the
    GitHub release title.
+
 8. Check open code-scanning alerts. Fix legitimate findings before release;
    dismiss an alert only when repository evidence proves the documented
    dismissal reason. List alerts with

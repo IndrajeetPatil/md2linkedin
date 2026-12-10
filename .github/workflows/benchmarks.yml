@@ -9,7 +9,6 @@ on:
 
 permissions:
   contents: read
-  id-token: write
 
 concurrency:
   group: benchmarks-${{ github.event.pull_request.number || github.run_id }}
@@ -18,3 +17,6 @@ concurrency:
 jobs:
   benchmarks:
     uses: IndrajeetPatil/workflows/.github/workflows/python-benchmarks.yaml@main
+    permissions:
+      contents: read
+      id-token: write # CodSpeed requests a short-lived OIDC upload token.

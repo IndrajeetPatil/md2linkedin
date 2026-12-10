@@ -1,0 +1,18 @@
+# rumdl (Markdown linter) configuration. Run: prek run rumdl-check --all-files
+
+[global]
+respect-gitignore = true
+force-exclude = true
+# Prose and agent prompt files keep unwrapped lines (>80 chars); LICENSE.md,
+# docs/index.md, docs/changelog.md, and prompt files start without an H1 heading.
+disable = ["MD013", "MD041"]
+
+[MD033]
+# README floats the hex sticker right at a fixed width, which Markdown image
+# syntax cannot express.
+allowed-elements = ["img"]
+
+[per-file-ignores]
+# Code spans in the conversion table deliberately show leading/trailing spaces
+# for nested list indentation and blockquote prefixes.
+"docs/advanced.md" = ["MD038"]

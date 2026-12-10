@@ -331,7 +331,7 @@ linkedin_text = convert(result.stdout)
 
 Run `md2linkedin --help` for the full text.
 
-```
+```text
 Usage: md2linkedin [OPTIONS] [INPUT_FILE]
 
 Options:
