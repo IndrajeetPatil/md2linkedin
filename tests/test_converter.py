@@ -374,7 +374,7 @@ class TestConvert:
                 id="ordered_list_starts_where_its_first_item_says",
             ),
             # The second item is numbered by the renderer's counter, not by the
-            # source, so a mis-numbered list comes out in order.
+            # source, so a misnumbered list comes out in order.
             pytest.param(
                 "3. three\n3. four",
                 "3. three\n4. four\n",
