@@ -44,13 +44,21 @@ jobs:
       - name: Build package
         run: uv build
 
-      - name: Create GitHub Release
+      - name: Create or update GitHub Release
         env:
           GH_TOKEN: ${{ github.token }}
           TAG: ${{ steps.version.outputs.tag }}
           TITLE: ${{ steps.version.outputs.title }}
           TARGET: ${{ github.sha }}
-        run: gh release create "$TAG" --title "$TITLE" --generate-notes --target "$TARGET"
+        run: |
+          if output=$(gh release view "$TAG" 2>&1); then
+            gh release edit "$TAG" --title "$TITLE"
+          elif [[ "$output" == *"release not found"* ]]; then
+            gh release create "$TAG" --title "$TITLE" --generate-notes --target "$TARGET"
+          else
+            printf '%s\n' "$output" >&2
+            exit 1
+          fi
 
       - name: Publish package to PyPI
         uses: pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086 # v1.14.3
