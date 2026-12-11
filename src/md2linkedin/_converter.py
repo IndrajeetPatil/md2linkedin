@@ -430,8 +430,8 @@ def _render(
     monospace_code: bool,
     preserve_links: bool = False,
     mark_plain: bool = False,
-) -> Renderer:
-    """Parse Markdown and render it, returning the finished renderer."""
+) -> str:
+    """Parse Markdown and render it, returning the rendered text."""
     render_options = comrak.RenderOptions()
     render_options.compact_html = True
     # Raw HTML is passed through to the parser below, which reads the text out
@@ -457,8 +457,7 @@ def _render(
         monospace_code=monospace_code,
         mark_plain=mark_plain,
     )
-    renderer.render(LexborHTMLParser(html).root)
-    return renderer
+    return renderer.render(LexborHTMLParser(html).root)
 
 
 def convert(
@@ -485,9 +484,7 @@ def convert(
     if not text.strip():
         return ""
 
-    out = "".join(
-        _render(text, preserve_links=preserve_links, monospace_code=monospace_code).out,
-    )
+    out = _render(text, preserve_links=preserve_links, monospace_code=monospace_code)
     # An item that holds nothing but a nested list leaves its marker alone on
     # a line; no line is meant to end in blank space.
     return _TRAILING_SPACE.sub("", out).strip() + "\n"
@@ -526,12 +523,12 @@ def find_unstyled(text: str, *, monospace_code: bool = True) -> list[str]:
     """
     if not text.strip():
         return []
-    renderer = _render(text, monospace_code=monospace_code, mark_plain=True)
+    rendered = _render(text, monospace_code=monospace_code, mark_plain=True)
     # Words are split in the finished text, so a word that inline markup
     # breaks into several text nodes is still one word.
     words = (
         _trim_word(word.replace(_PLAIN_MARK, ""))
-        for word in "".join(renderer.out).split()
+        for word in rendered.split()
         if _PLAIN_MARK in word
     )
     return list(dict.fromkeys(words))
@@ -566,9 +563,11 @@ def convert_file(
         msg = f"Input file not found: {input_path}"
         raise FileNotFoundError(msg)
 
-    if output_path is None:
-        output_path = input_path.with_suffix(".linkedin.txt")
-    output_path = Path(output_path)
+    output_path = (
+        input_path.with_suffix(".linkedin.txt")
+        if output_path is None
+        else Path(output_path)
+    )
 
     md_text = input_path.read_text(encoding=_ENCODING)
     result = convert(
