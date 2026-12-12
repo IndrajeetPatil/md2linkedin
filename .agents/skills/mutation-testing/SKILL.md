@@ -13,16 +13,20 @@ description: >
 catches semantic changes to the source, not just line coverage.
 
 - Configuration lives in the `[tool.mutmut]` section of `pyproject.toml`.
+
 - Run `make mutation-test` to execute the full run and print the results
   table.
+
 - Kill every surviving mutant with a new test, or restructure the source so
   it cannot express the mutation. `pyproject.toml` deliberately excludes
   nothing from mutation.
+
 - Investigate a single survivor with `uv run mutmut show <mutant-id>` and rerun
   just that mutant with `uv run mutmut run <mutant-id>` after strengthening the
   tests.
+
 - CI runs mutation testing weekly, on `workflow_dispatch`, and on pull
-  requests that change `pyproject.toml`, `Makefile`, `uv.lock` or the workflow
+  requests that change `pyproject.toml`, `Makefile`, `uv.lock`, or the workflow
   itself (`.github/workflows/mutation-test.yml`). It is intentionally not gated
   on every PR because full runs are slow. The job calls the shared
   `IndrajeetPatil/workflows` `python-mutation-test.yaml` workflow, which runs
