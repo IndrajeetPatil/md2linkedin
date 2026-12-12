@@ -5,15 +5,13 @@ description: Create and publish a patch, minor, or major release
 
 # Create a Release
 
-Ask the user exactly one question before doing anything else:
+Ask the user once before starting release work:
 
 > Which release type should I create: patch, minor, or major?
 
-Pause for the answer. Accept only `patch`, `minor`, or `major`
-(case-insensitive); do not infer the release type from the repository state.
-If the answer is invalid, ask the same question again and remain paused. Repeat
-until the user gives a valid value; do not begin release work before then. After
-receiving a valid answer, take ownership of the remaining release work.
+Accept only `patch`, `minor`, or `major` (case-insensitive); do not infer the
+release type from the repository state, and repeat the question until the user
+supplies one of those values.
 
 ## Prepare the release
 
@@ -31,8 +29,7 @@ from the developer's machine.
    describe the expected current stable version. Versions and tags use the
    unprefixed `x.y.z` form; do not add a `v` prefix.
 
-3. Use the current `uv` CLI to preview the requested semantic version bump and
-   capture the computed version:
+3. Preview the requested semantic version bump with:
 
    ```bash
    uv version --bump <patch|minor|major> --dry-run
@@ -48,16 +45,15 @@ from the developer's machine.
    Changelog categories and style. Include every user-facing change and do not
    invent entries.
 
-7. Prepare a release-notes file whose Markdown content exactly matches the new
-   changelog entry, excluding only the changelog heading when necessary for the
-   GitHub release title.
+7. Prepare release notes matching the new `CHANGELOG.md` entry, excluding only
+   the changelog heading when used for the GitHub release body.
 
 8. Check open code-scanning alerts. Fix legitimate findings before release;
    dismiss an alert only when repository evidence proves the documented
    dismissal reason. List alerts with
    `gh api repos/IndrajeetPatil/md2linkedin/code-scanning/alerts` and dismiss with
    `gh api -X PATCH repos/IndrajeetPatil/md2linkedin/code-scanning/alerts/<number> -f state=dismissed -f dismissed_reason="..."`
-   (`false positive`, `won't fix` or `used in tests`).
+   (`false positive`, `won't fix`, or `used in tests`).
 
 ## Validate and merge the release pull request
 
@@ -69,16 +65,14 @@ make check-package
 git diff --check
 ```
 
-Confirm that artifact filenames contain the new version, then remove untracked
-build artifacts. Inspect the final diff and commit only the intended version,
-lockfile, and changelog changes. Push the release branch and open a
-ready-for-review pull request against `main` whose title identifies the version
-and whose body lists the release notes and validation.
+Confirm that artifact filenames contain the new version, then remove the built
+artifacts. Inspect the final diff and commit only the intended version,
+lockfile, and changelog changes. Push the release branch and open a pull request
+against `main` whose title identifies the version and whose body lists the
+release notes and validation.
 
-Monitor the pull request until every required check passes and no unresolved
-review threads remain. Address actionable feedback, push fixes, and rerun the
-relevant gates. When the pull request is mergeable and green, squash-merge it.
-Verify that `origin/main` contains the release commit before publishing.
+Follow the pull request rules in `AGENTS.md` to merge the release PR, then
+verify that `origin/main` contains the release commit before publishing.
 
 ## Publish and verify
 
@@ -96,10 +90,13 @@ After a successful run:
 
 - verify the exact version exists on PyPI by installing it in an isolated `uv`
   environment and checking its installed metadata;
+
 - verify the GitHub release tag and target commit;
+
 - replace generated GitHub release notes with the prepared notes so that they
   match `CHANGELOG.md` exactly; and
-- re-open the release to confirm its title, tag, body, and assets.
+
+- view the release to confirm its title, tag, body, and assets.
 
 Report the pull request, merge commit, workflow run, GitHub release, PyPI
 version, and all validations. Do not claim publication succeeded until both
