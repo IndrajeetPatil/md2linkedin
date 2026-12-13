@@ -26,6 +26,8 @@ in `prek.toml` to their versions in `pyproject.toml`, and never rewrite a frozen
 when `prek.toml` relies on features introduced in a newer `prek` release, since CI
 runners may execute a bundled release older than the latest PyPI package.
 
+Check the latest release in `IndrajeetPatil/workflows` (`gh release view --repo IndrajeetPatil/workflows`) and update every reusable workflow call in `.github/workflows/` to that release's full commit SHA with a `# vX.Y.Z` comment, alongside any standalone actions. Never leave any workflow or action unpinned or on `@main`.
+
 Once the dependency update is green, review relevant changelogs and current
 documentation for upgraded libraries and CLIs. Apply small compatibility
 simplifications only when they reduce local complexity or remove a workaround,

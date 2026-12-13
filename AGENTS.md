@@ -40,13 +40,9 @@
   `Makefile`, or `uv.lock`, so the next release PR is otherwise the first to
   fail on it.
 
-- Reference `IndrajeetPatil/workflows` reusable workflows as `@main`, never a
-  commit SHA. The owner maintains them and is the only person who can
-  contribute to this repository, so there is no external-contributor risk, and
-  `@main` keeps it on the latest version. Code scanners (CodeQL
-  `actions/unpinned-tag`, zizmor `unpinned-uses`) flag this by design: do not
-  report it or propose a pin; dismiss such alerts as "won't fix" with this
-  reason.
+- Pin every action and `IndrajeetPatil/workflows` reusable workflow to the full
+  commit SHA of a tagged release (`# vX.Y.Z`), with no `@main` or other
+  unpinned exceptions.
 
 - The benchmarks in `tests/benchmarks/` back a CI regression gate; see its
   `README.md`.
