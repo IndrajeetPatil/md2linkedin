@@ -10,5 +10,5 @@ permissions:
   contents: read
 
 jobs:
-  test:
+  python-test:
     uses: IndrajeetPatil/workflows/.github/workflows/python-test.yaml@a3137dfd6b5a17e50c4f3a6a5f2432fde74da921 # v1.0.0

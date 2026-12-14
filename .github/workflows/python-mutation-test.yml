@@ -1,4 +1,4 @@
-name: Mutation Testing
+name: Python Mutation Testing
 
 on:
   # Only run on demand, on schedule, and on PRs that actually change the
@@ -10,7 +10,7 @@ on:
     - cron: "17 7 * * 1"
   pull_request:
     paths:
-      - ".github/workflows/mutation-test.yml"
+      - ".github/workflows/python-mutation-test.yml"
       - "Makefile"
       - "pyproject.toml"
       - "uv.lock"
@@ -19,5 +19,5 @@ permissions:
   contents: read
 
 jobs:
-  mutmut:
+  python-mutation-test:
     uses: IndrajeetPatil/workflows/.github/workflows/python-mutation-test.yaml@a3137dfd6b5a17e50c4f3a6a5f2432fde74da921 # v1.0.0
