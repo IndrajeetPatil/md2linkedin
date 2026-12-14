@@ -19,7 +19,8 @@ gh api --paginate 'repos/{owner}/{repo}/pulls?state=open&per_page=100' \
 
 Paginating ensures every open issue and pull request is checked rather than
 stopping at `gh`'s default 30-item limit. Inspect candidate issues with
-`gh issue view <number> --comments` when more context is needed. Skip any issue that already has an open pull request
+`gh issue view <number> --comments` when more context is needed. Skip any
+issue that already has an open pull request
 addressing it. If there are no open issues, or none that can be resolved
 without human triage, stop cleanly without changing files or opening a pull
 request.
