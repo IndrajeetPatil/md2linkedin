@@ -194,6 +194,11 @@ mutate_only_covered_lines = true
 [tool.ty.environment]
 python-version = "3.12"
 
+[tool.ty.src]
+# hextools/sticker.py is a standalone uv script whose dependencies are not in
+# the project environment; `make typecheck` checks it with `uv check --script`.
+exclude = ["hextools/"]
+
 [tool.ty.rules]
 # Enable every current diagnostic, including soundness and suppression checks that
 # ty leaves disabled by default. Pinning ty in uv.lock keeps new rules from arriving
@@ -205,6 +210,10 @@ all = "error"
 respect-type-ignore-comments = false
 strict-equality-semantics = true
 strict-generic-narrowing = true
+
+[tool.pyrefly]
+# See [tool.ty.src].
+project-excludes = ["hextools/"]
 
 [tool.uv]
 required-version = ">=0.13.0"

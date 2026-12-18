@@ -144,7 +144,7 @@ By contributing to this project, you agree to abide by its terms.
 
 ## Acknowledgements
 
-Hex sticker font is `Rubik`. Icons are sourced from
+Hex sticker fonts are `Rubik` and `Aller`. Icons are sourced from
 [Flaticon](https://www.flaticon.com/):
 
 - Markdown icon by [Freepik](https://www.flaticon.com/authors/freepik)

@@ -30,6 +30,7 @@ lint:
 
 typecheck:
 	uv run ty check
+	uv check --preview-features check-command --script hextools/sticker.py
 
 typecoverage:
 	uv run pyrefly coverage check --fail-under 100 --strict
