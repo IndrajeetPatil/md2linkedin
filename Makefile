@@ -12,8 +12,7 @@ NC = \033[0m
 # --------------------------------------
 
 update-deps:
-	uv lock --upgrade
-	uv sync
+	uv sync --upgrade
 	prek update --freeze
 
 upgrade-deps: update-deps
