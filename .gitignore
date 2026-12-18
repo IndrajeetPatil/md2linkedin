@@ -32,12 +32,7 @@ coverage.xml
 .pytest_cache/
 cover/
 repos/
-.Rproj.user
-.Rhistory
 .claude/
-
-# Temporary R/pkgdown artefacts from hextools/script.R
-DESCRIPTION
 
 # Mutation testing
 .mutmut-cache/
