@@ -22,6 +22,11 @@
   format` applies Ruff's `missing-trailing-comma` fix before `ruff format`,
   so a bare `ruff format` collapses intentional multiline layouts.
 
+- Lists sit one entry per line. Tombi (`tombi.toml`) formats TOML and keeps an
+  array expanded when its last item has a trailing comma; ryl (`.ryl.toml`)
+  forbids YAML flow sequences and mappings such as `[main]`. Both run as
+  `prek` hooks.
+
 - To upgrade dependencies and hooks, follow `.github/prompts/update-deps.md`.
 
 - If `pyrefly` and `ty` disagree on an issue, `ty` wins.
