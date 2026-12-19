@@ -14,12 +14,12 @@ import re
 import unicodedata
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Literal
+from typing import Final, Literal
 
 import comrak
 from selectolax.lexbor import LexborHTMLParser, LexborNode
 
-from ._unicode import (
+from md2linkedin._unicode import (
     _MONOSPACE_TABLE,
     _SANS_BOLD_ITALIC_TABLE,
     _SANS_BOLD_TABLE,
@@ -35,22 +35,35 @@ _TEXT_TAG = "-text"
 # them. Spelled as a type so that pushing or popping a misspelt style is a type
 # error (``in`` checks are not narrowed, so keep those in step by hand).
 type _Style = Literal["bold", "italic", "upper", "monospace"]
+_BOLD: Final = "bold"
+_ITALIC: Final = "italic"
+_UPPER: Final = "upper"
+_MONOSPACE: Final = "monospace"
 
 _HEADING_TAGS = frozenset({"h1", "h2", "h3", "h4", "h5", "h6"})
 # Tags that render as their own paragraph, separated by a blank line.
 _BLOCK_TAGS = frozenset({"p", "pre", "blockquote", "table"})
 # Tags that only switch a style on for the text they wrap.
 _STYLE_TAGS: dict[str, _Style] = {
-    "strong": "bold",
-    "b": "bold",
-    "em": "italic",
-    "i": "italic",
+    "strong": _BOLD,
+    "b": _BOLD,
+    "em": _ITALIC,
+    "i": _ITALIC,
 }
 _LIST_TAGS = frozenset({"ul", "ol"})
 _CELL_TAGS = frozenset({"th", "td"})
 # Tags whose children are rows and cells rather than prose, so the whitespace
 # between them is layout rather than content.
 _TABLE_TAGS = frozenset({"table", "thead", "tbody", "tfoot", "tr"})
+# Tags with handling of their own.
+_TITLE_TAG = "h1"
+_ORDERED_LIST_TAG = "ol"
+_ITEM_TAG = "li"
+_ROW_TAG = "tr"
+_HEADER_CELL_TAG = "th"
+_LINK_TAG = "a"
+_IMAGE_TAG = "img"
+_LINE_BREAK_TAG = "br"
 # Raw HTML whose content is meant for the browser, not for the reader.
 _SKIPPED_TAGS = frozenset({"script", "style"})
 
@@ -130,7 +143,7 @@ def _list_start(node: LexborNode) -> int:
 def _leads_a_list_item(node: LexborNode) -> bool:
     """Report whether the node is the first block inside a list item."""
     parent = node.parent
-    return parent is not None and parent.tag == "li" and node.prev is None
+    return parent is not None and parent.tag == _ITEM_TAG and node.prev is None
 
 
 def _follows_a_cell(node: LexborNode) -> bool:
@@ -160,7 +173,7 @@ class Renderer:
         # Code is just another style tag when it is to be monospaced, and plain
         # text, like any tag without a style, when it is not.
         self.style_tags: dict[str, _Style] = (
-            {**_STYLE_TAGS, "code": "monospace"} if monospace_code else _STYLE_TAGS
+            {**_STYLE_TAGS, "code": _MONOSPACE} if monospace_code else _STYLE_TAGS
         )
         self.out: list[str] = []
         # Newlines at the end of ``out``, tracked so that block separation
@@ -185,7 +198,7 @@ class Renderer:
         # Lexbor leaves only exotic non-element nodes unnamed, with nothing to render.
         if tag is None or tag in _SKIPPED_TAGS:
             return
-        if tag == "li":
+        if tag == _ITEM_TAG:
             # An item renders its own children, because everything it holds
             # has to line up under the marker.
             self._visit_item(node)
@@ -232,16 +245,16 @@ class Renderer:
             return
         # Unicode has no monospace bold, italic or capitals, so monospace takes
         # precedence over the other styles rather than being mapped over them.
-        if "monospace" in self.styles:
+        if _MONOSPACE in self.styles:
             table = _MONOSPACE_TABLE
         else:
-            if "upper" in self.styles:
+            if _UPPER in self.styles:
                 text = text.upper()
-            if "bold" in self.styles and "italic" in self.styles:
+            if _BOLD in self.styles and _ITALIC in self.styles:
                 table = _SANS_BOLD_ITALIC_TABLE
-            elif "bold" in self.styles:
+            elif _BOLD in self.styles:
                 table = _SANS_BOLD_TABLE
-            elif "italic" in self.styles:
+            elif _ITALIC in self.styles:
                 table = _SANS_ITALIC_TABLE
             else:
                 self._write(text)
@@ -280,7 +293,7 @@ class Renderer:
             self._start_list(node, tag)
         elif tag in _CELL_TAGS:
             self._start_cell(node, tag)
-        elif tag == "tr":
+        elif tag == _ROW_TAG:
             self._emit_newlines(1)
         else:
             self._enter_inline(node, tag)
@@ -289,11 +302,11 @@ class Renderer:
         style = self.style_tags.get(tag)
         if style is not None:
             self.styles.append(style)
-        elif tag == "a":
+        elif tag == _LINK_TAG:
             self._start_link(node)
-        elif tag == "img":
+        elif tag == _IMAGE_TAG:
             self._emit_text(node.attributes.get("alt"))
-        elif tag == "br":
+        elif tag == _LINE_BREAK_TAG:
             self._emit_newlines(1)
 
     def _exit(self, tag: str) -> None:
@@ -303,10 +316,10 @@ class Renderer:
             self._end_heading(tag)
         elif tag in _LIST_TAGS:
             self._end_list()
-        elif tag == "th":
+        elif tag == _HEADER_CELL_TAG:
             # ``_start_cell`` turns a header cell bold; nothing else in a
             # table changes the style stack.
-            self.styles.remove("bold")
+            self.styles.remove(_BOLD)
         else:
             self._exit_inline(tag)
 
@@ -314,7 +327,7 @@ class Renderer:
         style = self.style_tags.get(tag)
         if style is not None:
             self.styles.remove(style)
-        elif tag == "a":
+        elif tag == _LINK_TAG:
             self._end_link()
 
     def _start_block(self, node: LexborNode) -> None:
@@ -327,16 +340,16 @@ class Renderer:
 
     def _start_heading(self, node: LexborNode, tag: str) -> None:
         self._start_block(node)
-        self.styles.append("bold")
-        if tag == "h1":
-            self.styles.append("upper")
+        self.styles.append(_BOLD)
+        if tag == _TITLE_TAG:
+            self.styles.append(_UPPER)
             self._append(_HEADING_RULE)
             self._emit_newlines(1)
 
     def _end_heading(self, tag: str) -> None:
-        self.styles.remove("bold")
-        if tag == "h1":
-            self.styles.remove("upper")
+        self.styles.remove(_BOLD)
+        if tag == _TITLE_TAG:
+            self.styles.remove(_UPPER)
             self._emit_newlines(1)
             self._append(_HEADING_RULE)
         self._emit_newlines(2)
@@ -348,7 +361,9 @@ class Renderer:
             self._emit_newlines(1)
         else:
             self._start_block(node)
-        self.lists.append(_ListLevel(ordered=tag == "ol", number=_list_start(node)))
+        self.lists.append(
+            _ListLevel(ordered=tag == _ORDERED_LIST_TAG, number=_list_start(node)),
+        )
 
     def _end_list(self) -> None:
         self.lists.pop()
@@ -398,8 +413,8 @@ class Renderer:
     def _start_cell(self, node: LexborNode, tag: str) -> None:
         if _follows_a_cell(node):
             self._append(_CELL_SEPARATOR)
-        if tag == "th":
-            self.styles.append("bold")
+        if tag == _HEADER_CELL_TAG:
+            self.styles.append(_BOLD)
 
     def _start_link(self, node: LexborNode) -> None:
         attrs = node.attributes

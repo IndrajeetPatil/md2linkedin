@@ -200,14 +200,30 @@ combine-as-imports = true
 known-first-party = ["md2linkedin"]
 
 [tool.ruff.lint.flake8-tidy-imports]
-ban-relative-imports = "parents"
+ban-relative-imports = "all"
 
 [tool.ruff.lint.flake8-type-checking]
 strict = true
 
+[tool.ruff.lint.flake8-bandit]
+check-typed-exception = true
+
+[tool.ruff.lint.pylint]
+allow-magic-value-types = []
+max-args = 5
+max-bool-expr = 3
+max-branches = 11
+max-locals = 11
+max-nested-blocks = 2
+max-positional-args = 5
+max-public-methods = 3
+max-returns = 3
+max-statements = 22
+
 [tool.ruff.format]
 preview = true
 docstring-code-format = true
+skip-magic-trailing-comma = false
 
 [tool.ty.environment]
 python-version = "3.12"
