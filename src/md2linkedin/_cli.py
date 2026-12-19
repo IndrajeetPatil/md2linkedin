@@ -6,8 +6,8 @@ import sys
 
 import click
 
-from . import __version__
-from ._converter import convert, convert_file
+from md2linkedin import __version__
+from md2linkedin._converter import convert, convert_file
 
 
 @click.command(context_settings={"help_option_names": ["-h", "--help"]})

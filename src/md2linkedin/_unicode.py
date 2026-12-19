@@ -12,7 +12,7 @@ from __future__ import annotations
 
 import string
 import unicodedata
-from typing import Literal
+from typing import Final, Literal
 
 __all__ = [
     "apply_style",
@@ -21,6 +21,11 @@ __all__ = [
     "to_sans_bold_italic",
     "to_sans_italic",
 ]
+
+# The styles ``apply_style`` accepts.
+_BOLD: Final = "bold"
+_ITALIC: Final = "italic"
+_BOLD_ITALIC: Final = "bold_italic"
 
 # ── Unicode block offsets ──────────────────────────────────────────────────────
 # Reference: Unicode Mathematical Alphanumeric Symbols (U+1D400–U+1D7FF)
@@ -278,11 +283,11 @@ def apply_style(text: str, style: Literal["bold", "italic", "bold_italic"]) -> s
         '𝙝𝙚𝙡𝙡𝙤'
 
     """
-    if style == "bold":
+    if style == _BOLD:
         return to_sans_bold(text)
-    if style == "italic":
+    if style == _ITALIC:
         return to_sans_italic(text)
-    if style == "bold_italic":
+    if style == _BOLD_ITALIC:
         return to_sans_bold_italic(text)
     msg = f"Unknown style {style!r}. Expected 'bold', 'italic', or 'bold_italic'."
     raise ValueError(msg)

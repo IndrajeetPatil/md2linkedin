@@ -3,168 +3,75 @@ name = "md2linkedin"
 version = "0.7.0"
 description = "Convert Markdown to LinkedIn-friendly Unicode text"
 readme = "README.md"
-authors = [
-    { name = "Indrajeet Patil", email = "patilindrajeet.science@gmail.com" }
-]
 requires-python = ">=3.12"
 license = "MIT"
 license-files = ["LICENSE.md"]
-keywords = ["markdown", "linkedin", "unicode", "formatting", "conversion"]
+authors = [
+  { name = "Indrajeet Patil", email = "patilindrajeet.science@gmail.com" },
+]
+keywords = [
+  "conversion",
+  "formatting",
+  "linkedin",
+  "markdown",
+  "unicode",
+]
 classifiers = [
-    "Development Status :: 3 - Alpha",
-    "Intended Audience :: Developers",
-    "Intended Audience :: End Users/Desktop",
-    "Operating System :: OS Independent",
-    "Programming Language :: Python",
-    "Programming Language :: Python :: 3.12",
-    "Programming Language :: Python :: 3.13",
-    "Programming Language :: Python :: 3.14",
-    "Programming Language :: Python :: 3.15",
-    "Programming Language :: Python :: 3 :: Only",
-    "Topic :: Software Development :: Libraries :: Python Modules",
-    "Topic :: Text Processing :: Markup",
-    "Topic :: Utilities",
+  "Development Status :: 3 - Alpha",
+  "Intended Audience :: Developers",
+  "Intended Audience :: End Users/Desktop",
+  "Operating System :: OS Independent",
+  "Programming Language :: Python",
+  "Programming Language :: Python :: 3 :: Only",
+  "Programming Language :: Python :: 3.12",
+  "Programming Language :: Python :: 3.13",
+  "Programming Language :: Python :: 3.14",
+  "Programming Language :: Python :: 3.15",
+  "Topic :: Software Development :: Libraries :: Python Modules",
+  "Topic :: Text Processing :: Markup",
+  "Topic :: Utilities",
 ]
 dependencies = [
-    "click>=8.5.1",
-    "comrak>=0.0.16",
-    "selectolax>=1.0.2",
+  "click>=8.5.1",
+  "comrak>=0.0.16",
+  "selectolax>=1.0.2",
 ]
+
+[project.urls]
+Changelog = "https://github.com/IndrajeetPatil/md2linkedin/blob/main/CHANGELOG.md"
+Documentation = "https://www.indrapatil.com/md2linkedin/"
+Homepage = "https://github.com/IndrajeetPatil/md2linkedin"
+Issues = "https://github.com/IndrajeetPatil/md2linkedin/issues"
+Repository = "https://github.com/IndrajeetPatil/md2linkedin"
 
 [project.scripts]
 md2linkedin = "md2linkedin._cli:main"
 
-[project.urls]
-Homepage = "https://github.com/IndrajeetPatil/md2linkedin"
-Documentation = "https://www.indrapatil.com/md2linkedin/"
-Repository = "https://github.com/IndrajeetPatil/md2linkedin"
-Issues = "https://github.com/IndrajeetPatil/md2linkedin/issues"
-Changelog = "https://github.com/IndrajeetPatil/md2linkedin/blob/main/CHANGELOG.md"
-
 [dependency-groups]
 dev = [
-    { include-group = "test" },
-    "coverage>=7.18.0",
-    "deptry>=0.25.1",
-    "mkdocstrings-python>=2.0.11",
-    "mutmut>=3.10.0",
-    "prek>=0.6.1",
-    "pyrefly>=1.5.3",
-    "ruff>=0.17.7",
-    "ty>=1.4.0",
-    "unref>=0.7.3",
-    "zensical>=0.1.6",
+  "coverage>=7.18.0",
+  "deptry>=0.25.1",
+  "mkdocstrings-python>=2.0.11",
+  "mutmut>=3.10.0",
+  "prek>=0.6.1",
+  "pyrefly>=1.5.3",
+  "ruff>=0.17.7",
+  "ty>=1.4.0",
+  "unref>=0.7.3",
+  "zensical>=0.1.6",
+  { include-group = "test" },
 ]
 test = [
-    "pytest>=9.2.0",
-    "pytest-codeblocks>=0.18.0",
-    "pytest-codspeed==5.0.4",
-    "pytest-cov>=7.1.0",
-    "pytest-random-order>=1.2.0",
+  "pytest>=9.2.0",
+  "pytest-codeblocks>=0.18.0",
+  "pytest-codspeed==5.0.4",
+  "pytest-cov>=7.1.0",
+  "pytest-random-order>=1.2.0",
 ]
 
 [build-system]
 requires = ["uv_build>=0.13.0,<0.14"]
 build-backend = "uv_build"
-
-[tool.ruff]
-fix = true
-preview = true
-unsafe-fixes = true
-
-[tool.ruff.lint]
-# Keep missing-trailing-comma enabled to preserve intentional multiline layouts.
-# `make format` applies its fixes before the formatter can collapse those lines.
-select = ["ALL"]
-ignore = [
-    # Mutually exclusive with D211 and D212, respectively.
-    "incorrect-blank-line-before-class-docstring",
-    "multiline-docstring-summary-on-first-line",
-    # This project uses a repository-level LICENSE instead of per-file notices.
-    "CPY",
-    # This package's output IS Unicode Mathematical characters; having them in
-    # docstring examples and block-comment separators is intentional.
-    "ambiguous-unicode-character-docstring",
-    "ambiguous-unicode-character-comment",
-    # Internal (underscore-prefixed) functions carry a description-only
-    # docstring: no Args/Returns/Raises sections, which would only restate a
-    # signature the reader is already looking at. See AGENTS.md. The public
-    # API still documents its returns, raises and yields in full; these rules
-    # cannot distinguish the two, so that part is upheld in review.
-    "missing-docstring-returns-section",
-    "missing-docstring-yields-section",
-    "undocumented-raised-exception",
-]
-
-[tool.ruff.lint.per-file-ignores]
-"tests/*" = [
-    # docstring requirements
-    "D",
-    # tests can use asserts
-    "assert",
-    # tests legitimately import private internals to test them directly
-    "import-private-name",
-    # test methods inside classes don't need @staticmethod — class grouping is intentional
-    "unused-self",
-    # test assertions for Unicode output use the literal Unicode chars (intentional)
-    "ambiguous-unicode-character-string",
-    # magic numbers in assertions are fine (e.g. expected count == 3)
-    "magic-value-comparison",
-    # large test classes are fine when grouping related cases
-    "too-many-public-methods",
-    # tests run fixed code in a fresh interpreter (sys.executable) to observe imports
-    "suspicious-subprocess-import",
-    "subprocess-without-shell-equals-true",
-]
-
-[tool.ruff.lint.pydocstyle]
-convention = "google"
-
-[tool.ruff.lint.isort]
-combine-as-imports = true
-known-first-party = ["md2linkedin"]
-
-[tool.ruff.lint.flake8-tidy-imports]
-ban-relative-imports = "parents"
-
-[tool.ruff.lint.flake8-type-checking]
-strict = true
-
-[tool.ruff.format]
-preview = true
-docstring-code-format = true
-
-[tool.pytest]
-# Strict mode enables strict_config, strict_markers, strict_parametrization_ids,
-# and strict_xfail, plus any strictness options future pytest releases add. uv.lock
-# pins pytest, so new options only arrive through a reviewed dependency update.
-strict = true
-strict_config = true
-strict_markers = true
-strict_parametrization_ids = true
-xfail_strict = true
-empty_parameter_set_mark = "fail_at_collect"
-collect_imported_tests = false
-minversion = "9.2"
-required_plugins = [
-    "pytest-random-order",
-    "pytest-cov",
-    "pytest_codeblocks",
-    "pytest-codspeed",
-]
-addopts = [
-    # show extra test summary info for everything
-    "-ra",
-    # include more verbose output
-    "--verbose",
-    # using pytest-random-order plugin option
-    "--random-order",
-    # isolate test discovery and execution without altering sys.path
-    "--import-mode=importlib",
-]
-testpaths = ["tests"]
-filterwarnings = ["error"]
-python_files = ["test_*.py", "test-*.py", "tests.py", "test.py"]
 
 [tool.coverage.run]
 branch = true
@@ -178,6 +85,9 @@ sort = "-Cover"
 show_missing = true
 skip_empty = true
 
+[tool.deptry]
+known_first_party = ["md2linkedin"]
+
 [tool.mutmut]
 source_paths = ["src/md2linkedin/"]
 # tests/test_readme.py runs the examples in README.md.
@@ -190,6 +100,130 @@ mutate_only_covered_lines = true
 # whole-file globs, so the smallest thing it can silence is an entire module.
 # When a mutant survives, the answer is a test that kills it, or source that
 # cannot express the mutation in the first place.
+
+[tool.pyrefly]
+# See [tool.ty.src].
+project-excludes = ["hextools/"]
+
+[tool.pytest]
+addopts = [
+  # show extra test summary info for everything
+  "-ra",
+  # include more verbose output
+  "--verbose",
+  # using pytest-random-order plugin option
+  "--random-order",
+  # isolate test discovery and execution without altering sys.path
+  "--import-mode=importlib",
+]
+collect_imported_tests = false
+empty_parameter_set_mark = "fail_at_collect"
+filterwarnings = ["error"]
+minversion = "9.2"
+python_files = [
+  "test-*.py",
+  "test.py",
+  "test_*.py",
+  "tests.py",
+]
+required_plugins = [
+  "pytest-codspeed",
+  "pytest-cov",
+  "pytest-random-order",
+  "pytest_codeblocks",
+]
+# Strict mode enables strict_config, strict_markers, strict_parametrization_ids,
+# and strict_xfail, plus any strictness options future pytest releases add. uv.lock
+# pins pytest, so new options only arrive through a reviewed dependency update.
+strict = true
+strict_config = true
+strict_markers = true
+strict_parametrization_ids = true
+strict_xfail = true
+testpaths = ["tests"]
+
+[tool.ruff]
+fix = true
+preview = true
+unsafe-fixes = true
+
+[tool.ruff.lint]
+# Keep missing-trailing-comma enabled to preserve intentional multiline layouts.
+# `make format` applies its fixes before the formatter can collapse those lines.
+select = ["ALL"]
+ignore = [
+  # Mutually exclusive with D211 and D212, respectively.
+  "incorrect-blank-line-before-class-docstring",
+  "multiline-docstring-summary-on-first-line",
+  # This project uses a repository-level LICENSE instead of per-file notices.
+  "CPY",
+  # This package's output IS Unicode Mathematical characters; having them in
+  # docstring examples and block-comment separators is intentional.
+  "ambiguous-unicode-character-docstring",
+  "ambiguous-unicode-character-comment",
+  # Internal (underscore-prefixed) functions carry a description-only
+  # docstring: no Args/Returns/Raises sections, which would only restate a
+  # signature the reader is already looking at. See AGENTS.md. The public
+  # API still documents its returns, raises and yields in full; these rules
+  # cannot distinguish the two, so that part is upheld in review.
+  "missing-docstring-returns-section",
+  "missing-docstring-yields-section",
+  "undocumented-raised-exception",
+]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/*" = [
+  # docstring requirements
+  "D",
+  # tests can use asserts
+  "assert",
+  # tests legitimately import private internals to test them directly
+  "import-private-name",
+  # test methods inside classes don't need @staticmethod — class grouping is intentional
+  "unused-self",
+  # test assertions for Unicode output use the literal Unicode chars (intentional)
+  "ambiguous-unicode-character-string",
+  # magic numbers in assertions are fine (e.g. expected count == 3)
+  "magic-value-comparison",
+  # large test classes are fine when grouping related cases
+  "too-many-public-methods",
+  # tests run fixed code in a fresh interpreter (sys.executable) to observe imports
+  "suspicious-subprocess-import",
+  "subprocess-without-shell-equals-true",
+]
+
+[tool.ruff.lint.pydocstyle]
+convention = "google"
+
+[tool.ruff.lint.isort]
+combine-as-imports = true
+known-first-party = ["md2linkedin"]
+
+[tool.ruff.lint.flake8-tidy-imports]
+ban-relative-imports = "all"
+
+[tool.ruff.lint.flake8-type-checking]
+strict = true
+
+[tool.ruff.lint.flake8-bandit]
+check-typed-exception = true
+
+[tool.ruff.lint.pylint]
+allow-magic-value-types = []
+max-args = 5
+max-bool-expr = 3
+max-branches = 11
+max-locals = 11
+max-nested-blocks = 2
+max-positional-args = 5
+max-public-methods = 3
+max-returns = 3
+max-statements = 22
+
+[tool.ruff.format]
+preview = true
+docstring-code-format = true
+skip-magic-trailing-comma = false
 
 [tool.ty.environment]
 python-version = "3.12"
@@ -211,15 +245,8 @@ respect-type-ignore-comments = false
 strict-equality-semantics = true
 strict-generic-narrowing = true
 
-[tool.pyrefly]
-# See [tool.ty.src].
-project-excludes = ["hextools/"]
-
-[tool.uv]
-required-version = ">=0.13.0"
-
 [tool.unref]
 show-transitive = true
 
-[tool.deptry]
-known_first_party = ["md2linkedin"]
+[tool.uv]
+required-version = ">=0.13.0"

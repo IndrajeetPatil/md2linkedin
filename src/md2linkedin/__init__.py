@@ -18,8 +18,8 @@ from __future__ import annotations
 
 from importlib.metadata import version
 
-from ._converter import convert, convert_file, find_unstyled
-from ._unicode import (
+from md2linkedin._converter import convert, convert_file, find_unstyled
+from md2linkedin._unicode import (
     apply_style,
     to_monospace,
     to_sans_bold,
