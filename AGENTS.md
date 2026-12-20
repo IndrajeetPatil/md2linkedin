@@ -47,7 +47,8 @@
 
 - Pin every action and `IndrajeetPatil/workflows` reusable workflow to the full
   commit SHA of a tagged release (`# vX.Y.Z`), with no `@main` or other
-  unpinned exceptions.
+  unpinned exceptions. Keep `.github/workflows/actions.lock` in sync by running
+  `make actions-lock` after any `uses:` change.
 
 - The benchmarks in `tests/benchmarks/` back a CI regression gate; see its
   `README.md`.
