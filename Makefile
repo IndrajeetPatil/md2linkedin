@@ -1,4 +1,4 @@
-.PHONY: update-deps upgrade-deps format lint typecheck typecoverage audit deadcode qa hooks test-coverage mutation-test benchmark build test-package check-package build-docs serve-docs help
+.PHONY: update-deps upgrade-deps format lint typecheck typecoverage audit deadcode qa hooks actions-lock actions-lock-verify test-coverage mutation-test benchmark build test-package check-package build-docs serve-docs help
 
 # ANSI color codes
 RED = \033[0;31m
@@ -45,6 +45,12 @@ qa: format lint typecheck typecoverage audit deadcode
 
 hooks:
 	prek run --all-files
+
+actions-lock:
+	bash scripts/actions-lock.sh
+
+actions-lock-verify:
+	bash scripts/actions-lock.sh --verify
 
 # --------------------------------------
 # Package Testing
@@ -110,6 +116,9 @@ help:
 	@printf "    $(RED)deadcode$(NC)      - Check for dead code with unref\n"
 	@printf "    $(RED)qa$(NC)            - Run all quality checks (format, lint, typecheck, typecoverage, audit, deadcode)\n"
 	@printf "    $(RED)hooks$(NC)         - Run all prek pre-commit hooks\n\n"
+	@printf "$(GREEN) CI Lockfile:$(NC)\n"
+	@printf "    $(RED)actions-lock$(NC)        - Regenerate and verify .github/workflows/actions.lock\n"
+	@printf "    $(RED)actions-lock-verify$(NC) - Verify .github/workflows/actions.lock\n\n"
 	@printf "$(GREEN) Testing and Packaging:$(NC)\n"
 	@printf "    $(RED)test-coverage$(NC) - Run tests and generate coverage report\n"
 	@printf "    $(RED)mutation-test$(NC) - Run mutmut mutation testing on the source\n"

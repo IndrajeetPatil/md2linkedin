@@ -173,3 +173,15 @@ rev = "c7d31dc612dffdd4d3b2f2b88b9660d3ab057ee8" # frozen: v1.33.1
 [[repos.hooks]]
 id = "zizmor"
 args = ["--pedantic"]
+
+[[repos]]
+repo = "local"
+
+# Installs the pinned `gh actions-lock` extension when it is missing.
+[[repos.hooks]]
+id = "actions-lock-verify"
+name = "actions.lock matches workflow dependencies"
+language = "system"
+entry = "bash scripts/actions-lock.sh --verify"
+files = "^\\.github/workflows/"
+pass_filenames = false
