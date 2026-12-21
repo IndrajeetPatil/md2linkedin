@@ -64,7 +64,7 @@ dev = [
 test = [
   "pytest>=9.2.0",
   "pytest-codeblocks>=0.18.0",
-  "pytest-codspeed==5.0.4",
+  "pytest-codspeed==5.1.0",
   "pytest-cov>=7.1.0",
   "pytest-random-order>=1.2.0",
 ]
