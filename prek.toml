@@ -197,6 +197,8 @@ id = "actionlint"
 repo = "https://github.com/zizmorcore/zizmor-pre-commit"
 rev = "c7d31dc612dffdd4d3b2f2b88b9660d3ab057ee8" # frozen: v1.33.1
 
+# Runs offline in CI, which gives hooks no GitHub token; the zizmor job runs
+# the online audits. Keep both zizmor versions in step.
 [[repos.hooks]]
 id = "zizmor"
 args = ["--pedantic"]
@@ -211,11 +213,13 @@ id = "shellcheck"
 [[repos]]
 repo = "local"
 
-# Installs the pinned `gh actions-lock` extension when it is missing.
+# Installs the pinned, checksum-verified `gh actions-lock` extension when it
+# is missing. The offline check needs no GitHub token; the actions-lock job in
+# prek.yml verifies the pins online.
 [[repos.hooks]]
 id = "actions-lock-verify"
-name = "actions.lock matches workflow dependencies"
+name = "actions.lock covers workflow dependencies"
 language = "system"
-entry = "bash scripts/actions-lock.sh --verify"
+entry = "bash scripts/actions-lock.sh --verify-local"
 files = "^\\.github/workflows/"
 pass_filenames = false
