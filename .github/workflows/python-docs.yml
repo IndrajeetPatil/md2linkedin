@@ -17,7 +17,7 @@ concurrency:
 
 jobs:
   python-docs:
-    uses: IndrajeetPatil/workflows/.github/workflows/python-docs.yaml@e9a480380fd763f9fb46723dd73093daef4de7a9 # v3.1.1
+    uses: IndrajeetPatil/workflows/.github/workflows/python-docs.yaml@a1e2a729cc8b8536b129a48233d2c4445de78f47 # v3.2.2
     permissions:
       contents: read
       pages: write # Required to deploy GitHub Pages.
