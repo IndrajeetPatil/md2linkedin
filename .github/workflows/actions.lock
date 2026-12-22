@@ -3,7 +3,8 @@
 # Docs: https://gh.io/actions-lockfile
 version: 'v0.0.3'
 workflows:
-    '.github/workflows/prek.yml': []
+    '.github/workflows/prek.yml':
+        - 'actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1'
     '.github/workflows/python-benchmarks.yml': []
     '.github/workflows/python-docs.yml': []
     '.github/workflows/python-mutation-test.yml': []
