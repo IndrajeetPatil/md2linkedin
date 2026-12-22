@@ -28,17 +28,30 @@ jobs:
         with:
           persist-credentials: false
 
-      # The prek hooks run without a GitHub token, so the zizmor hook skips
-      # the online audits; this pinned action runs them with the read-only
-      # token. Keep its zizmor version in step with the hook in prek.toml.
+      # The prek hooks run without a GitHub token, so the zizmor hook skips the
+      # online audits; this step runs them with the read-only token. It uses the
+      # checksum-verified release binary, which imports nothing from the
+      # checkout, rather than an action that runs Python there. Keep the version
+      # in step with the hook in prek.toml.
+      - name: Install zizmor
+        env:
+          ZIZMOR_VERSION: "1.33.1"
+          ZIZMOR_SHA256: 3e6a301c7a820a2501915f5a9de8c0486da82bdec7965f068477538a98743d43
+        run: |
+          install_dir="${RUNNER_TEMP}/zizmor"
+          archive="${RUNNER_TEMP}/zizmor.tar.gz"
+          curl --fail --location --silent --show-error \
+            "https://github.com/zizmorcore/zizmor/releases/download/v${ZIZMOR_VERSION}/zizmor-x86_64-unknown-linux-gnu.tar.gz" \
+            --output "$archive"
+          echo "${ZIZMOR_SHA256}  ${archive}" | sha256sum --check
+          mkdir -p "$install_dir"
+          tar --extract --gzip --file "$archive" --directory "$install_dir"
+          echo "$install_dir" >> "$GITHUB_PATH"
+
       - name: Run zizmor
-        uses: zizmorcore/zizmor-action@1b4550e929643b8b26a62303c6bd64814271a4f1 # v0.9.2
-        with:
-          version: 1.33.1
-          inputs: .github/workflows/ .github/dependabot.yaml
-          persona: pedantic
-          advanced-security: false
-          annotations: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: zizmor --pedantic --color=always .github/workflows/ .github/dependabot.yaml
 
   actions-lock:
     name: Lockfile Check (actions-lock)
