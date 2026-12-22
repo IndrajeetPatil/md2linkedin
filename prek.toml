@@ -108,7 +108,7 @@ args = [
 
 [[repos]]
 repo = "https://github.com/astral-sh/ruff-pre-commit"
-rev = "38633d9dcfcefeec97cfd6ca7d3466f08dd696d4" # frozen: v0.17.7
+rev = "580f4ecf88124e8226fb96231fe92f115d14b339" # frozen: v0.17.8
 
 [[repos.hooks]]
 id = "ruff-check"
@@ -119,14 +119,14 @@ id = "ruff-format"
 
 [[repos]]
 repo = "https://github.com/astral-sh/ty-pre-commit"
-rev = "ea59141dc67af79cd17c920e5f145b706af5442e" # frozen: v1.4.0
+rev = "f9a43c7988c5e69c3889462b567eafc3524a8f23" # frozen: v1.5.0
 
 [[repos.hooks]]
 id = "ty"
 
 [[repos]]
 repo = "https://github.com/astral-sh/uv-pre-commit"
-rev = "2eebb15a678f00f4bbce9fd2eea72aa5213b3dbd" # frozen: 0.13.15
+rev = "9c045ec19dc98040ec6b39dc18b1939e9640187a" # frozen: 0.14.0
 
 [[repos.hooks]]
 id = "uv-lock"
@@ -134,7 +134,7 @@ args = ["--check"]
 
 [[repos]]
 repo = "https://github.com/Apakottur/unref-pre-commit"
-rev = "b2fda286474f373ca815d2261daed1df75e7475a" # frozen: v0.7.3
+rev = "088891131f9137e6b0c117f5f91b747c7493374f" # frozen: v0.7.5
 
 [[repos.hooks]]
 id = "unref"
@@ -142,7 +142,7 @@ args = ["--show-transitive"]
 
 [[repos]]
 repo = "https://github.com/rvben/rumdl-pre-commit"
-rev = "14c1b1b7aa21245e09a6dc92288a975e2c26071b" # frozen: v0.4.2
+rev = "1f6f8de598174a974d62541e46694dfa52d6b563" # frozen: v0.4.3
 
 [[repos.hooks]]
 id = "rumdl-check"
@@ -203,7 +203,7 @@ args = ["--pedantic"]
 
 [[repos]]
 repo = "https://github.com/shellcheck-py/shellcheck-py"
-rev = "a6564f5d57444e123433a5c9af733e3975c77229" # frozen: v0.11.0.1-1
+rev = "8dc88d495a00d8777322d609d3bbeb32fe16bfda" # frozen: v0.12.0.1
 
 [[repos.hooks]]
 id = "shellcheck"
