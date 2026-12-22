@@ -51,14 +51,14 @@ md2linkedin = "md2linkedin._cli:main"
 dev = [
   "coverage>=7.18.0",
   "deptry>=0.25.1",
-  "mkdocstrings-python>=2.0.11",
+  "mkdocstrings-python>=2.0.12",
   "mutmut>=3.10.0",
-  "prek>=0.6.1",
+  "prek>=0.6.2",
   "pyrefly>=1.5.3",
-  "ruff>=0.17.7",
-  "ty>=1.4.0",
-  "unref>=0.7.3",
-  "zensical>=0.1.6",
+  "ruff>=0.17.8",
+  "ty>=1.5.0",
+  "unref>=0.7.5",
+  "zensical>=0.1.7",
   { include-group = "test" },
 ]
 test = [
@@ -70,7 +70,7 @@ test = [
 ]
 
 [build-system]
-requires = ["uv_build>=0.13.0,<0.14"]
+requires = ["uv_build>=0.14.0,<0.15"]
 build-backend = "uv_build"
 
 [tool.coverage.run]
@@ -249,4 +249,5 @@ strict-generic-narrowing = true
 show-transitive = true
 
 [tool.uv]
-required-version = ">=0.13.0"
+# Kept at >=0.13.17 while astral-sh/ty-pre-commit@v1.5.0 pins uv==0.13.17.
+required-version = ">=0.13.17"

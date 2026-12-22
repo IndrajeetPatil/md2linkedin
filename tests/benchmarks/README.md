@@ -14,7 +14,7 @@ and [Free plan](https://codspeed.io/pricing).
 
 ## Run locally
 
-Use Python 3.15 and uv 0.13.0 or newer, matching CI:
+Use Python 3.15 and uv 0.14.0 or newer, matching CI:
 
 ```sh
 uv python install 3.15
