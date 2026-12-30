@@ -13,4 +13,4 @@ permissions:
 
 jobs:
   python-qa:
-    uses: IndrajeetPatil/workflows/.github/workflows/python-qa.yaml@a1e2a729cc8b8536b129a48233d2c4445de78f47 # v3.2.2
+    uses: IndrajeetPatil/workflows/.github/workflows/python-qa.yaml@4695d226899770fda577d022f4514acc7a143fd2 # v4.0.1
