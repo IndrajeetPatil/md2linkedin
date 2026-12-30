@@ -134,7 +134,7 @@ args = ["--check"]
 
 [[repos]]
 repo = "https://github.com/Apakottur/unref-pre-commit"
-rev = "088891131f9137e6b0c117f5f91b747c7493374f" # frozen: v0.7.5
+rev = "24cb33c8e2aea5668cc7ecdc1f767d762b6c785b" # frozen: v0.9.4
 
 [[repos.hooks]]
 id = "unref"
@@ -142,7 +142,7 @@ args = ["--show-transitive"]
 
 [[repos]]
 repo = "https://github.com/rvben/rumdl-pre-commit"
-rev = "1f6f8de598174a974d62541e46694dfa52d6b563" # frozen: v0.4.3
+rev = "41248d959194449c675ba0507e4c1d22fb8f7084" # frozen: v0.4.5
 
 [[repos.hooks]]
 id = "rumdl-check"
@@ -151,7 +151,7 @@ id = "rumdl-check"
 # item per line.
 [[repos]]
 repo = "https://github.com/tombi-toml/tombi-pre-commit"
-rev = "5cc0c4cc287dae6446dfa03319daaa93bce5568f" # frozen: v1.12.1
+rev = "7712856f7e97dd72e25bb32f2e778b614fee843c" # frozen: v1.12.11
 
 [[repos.hooks]]
 id = "tombi-format"
@@ -163,7 +163,7 @@ args = ["--error-on-warnings"]
 # ryl lints YAML and forbids flow sequences and mappings.
 [[repos]]
 repo = "https://github.com/owenlamont/ryl-pre-commit"
-rev = "60eaccd1b443ccc321b11acfb1ec44787d3ce72a" # frozen: v0.30.1
+rev = "546863b259a899bc5020f31ab1f3adbafbec7933" # frozen: v0.31.0
 
 [[repos.hooks]]
 id = "ryl-check"
@@ -195,7 +195,7 @@ id = "actionlint"
 
 [[repos]]
 repo = "https://github.com/zizmorcore/zizmor-pre-commit"
-rev = "c7d31dc612dffdd4d3b2f2b88b9660d3ab057ee8" # frozen: v1.33.1
+rev = "a8821fe59d8acea05adef9c37bbe982230518200" # frozen: v1.34.0
 
 # Runs offline in CI, which gives hooks no GitHub token; the zizmor job runs
 # the online audits. Keep both zizmor versions in step.
