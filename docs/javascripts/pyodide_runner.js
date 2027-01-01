@@ -146,12 +146,10 @@ class InteractiveCodeBlock {
     outputDiv.className = "pyodide-result";
     outputDiv.style.display = "none";
 
-    this.element.parentNode.insertBefore(container, this.element.nextSibling);
-    container.after(outputDiv);
+    this.element.after(container, outputDiv);
 
     this.runButton = runButton;
     this.clearButton = clearButton;
-    this.container = container;
     this.outputDiv = outputDiv;
   }
 
@@ -181,24 +179,20 @@ class InteractiveCodeBlock {
           result.error
         )}</code></pre>`;
       }
-
-      this.clearButton.style.display = "inline-block";
     } catch (error) {
       this.outputDiv.innerHTML = `<pre class="pyodide-error"><code>Failed to execute: ${this.escapeHtml(
         error.message
       )}</code></pre>`;
-      this.clearButton.style.display = "inline-block";
     } finally {
+      this.clearButton.style.display = "inline-block";
       this.runButton.disabled = false;
       this.runButton.textContent = "▶ Run";
     }
   }
 
   clearOutput() {
-    if (this.outputDiv) {
-      this.outputDiv.innerHTML = "";
-      this.outputDiv.style.display = "none";
-    }
+    this.outputDiv.innerHTML = "";
+    this.outputDiv.style.display = "none";
     this.clearButton.style.display = "none";
   }
 
@@ -210,12 +204,7 @@ class InteractiveCodeBlock {
 }
 
 /**
- * Track processed code blocks to avoid duplicate initialization.
- */
-const processedBlocks = new WeakSet();
-
-/**
- * Initialize interactive code blocks.
+ * Initialize interactive code blocks, skipping those already set up.
  */
 function initPyodideCodeBlocks() {
   const codeBlocks = document.querySelectorAll(
@@ -224,15 +213,14 @@ function initPyodideCodeBlocks() {
 
   codeBlocks.forEach((block) => {
     const codeElement = block.querySelector("code");
-    if (codeElement) {
-      const code = codeElement.textContent;
-      if (code.includes("# @pyodide") || block.classList.contains("pyodide")) {
-        const highlightContainer = block.closest(".highlight");
-        if (highlightContainer && !processedBlocks.has(highlightContainer)) {
-          processedBlocks.add(highlightContainer);
-          new InteractiveCodeBlock(highlightContainer);
-        }
-      }
+    if (!codeElement) return;
+
+    const isRunnable =
+      codeElement.textContent.includes("# @pyodide") ||
+      block.classList.contains("pyodide");
+    const container = block.closest(".highlight");
+    if (isRunnable && container && !container.classList.contains("pyodide-enabled")) {
+      new InteractiveCodeBlock(container);
     }
   });
 }

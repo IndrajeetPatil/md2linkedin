@@ -21,7 +21,6 @@ from md2linkedin._converter import convert, convert_file
     "-o",
     "--output",
     "output_file",
-    default=None,
     type=click.Path(dir_okay=False),
     help=(
         "Output file path. Defaults to INPUT_FILE with a '.linkedin.txt' extension. "
@@ -31,7 +30,6 @@ from md2linkedin._converter import convert, convert_file
 @click.option(
     "--preserve-links",
     is_flag=True,
-    default=False,
     help=(
         "Keep Markdown link syntax ([text](url)) in the output"
         " instead of stripping URLs."
@@ -40,7 +38,6 @@ from md2linkedin._converter import convert, convert_file
 @click.option(
     "--no-monospace-code",
     is_flag=True,
-    default=False,
     help=(
         "Disable monospace Unicode rendering for inline code and fenced"
         " code blocks. When set, code is kept as plain text, with the"

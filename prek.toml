@@ -138,7 +138,6 @@ rev = "24cb33c8e2aea5668cc7ecdc1f767d762b6c785b" # frozen: v0.9.4
 
 [[repos.hooks]]
 id = "unref"
-args = ["--show-transitive"]
 
 [[repos]]
 repo = "https://github.com/rvben/rumdl-pre-commit"

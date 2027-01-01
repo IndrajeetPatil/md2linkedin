@@ -152,9 +152,6 @@ unsafe-fixes = true
 # `make format` applies its fixes before the formatter can collapse those lines.
 select = ["ALL"]
 ignore = [
-  # Mutually exclusive with D211 and D212, respectively.
-  "incorrect-blank-line-before-class-docstring",
-  "multiline-docstring-summary-on-first-line",
   # This project uses a repository-level LICENSE instead of per-file notices.
   "CPY",
   # This package's output IS Unicode Mathematical characters; having them in
