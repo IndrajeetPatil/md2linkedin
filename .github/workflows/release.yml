@@ -32,12 +32,9 @@ jobs:
         env:
           REPO_NAME: ${{ github.event.repository.name }}
         run: |
-          version=$(uv version | awk '{print $NF}')
+          version=$(uv version --short)
           echo "tag=${version}" >> "$GITHUB_OUTPUT"
           echo "title=${REPO_NAME} ${version}" >> "$GITHUB_OUTPUT"
-
-      - name: Install dependencies
-        run: uv sync --all-extras --dev
 
       - name: Build package
         run: uv build

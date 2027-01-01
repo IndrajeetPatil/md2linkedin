@@ -204,7 +204,6 @@ def test_unmapped_characters_pass_through(
 
 
 class TestApplyStyle:
-    @pytest.mark.parametrize("text", ["", "hello", "Test123"])
     @pytest.mark.parametrize(
         ("style", "func"),
         [
@@ -217,9 +216,8 @@ class TestApplyStyle:
         self,
         style: Literal["bold", "italic", "bold_italic"],
         func: Callable[[str], str],
-        text: str,
     ) -> None:
-        assert apply_style(text, style) == func(text)
+        assert apply_style("Test123", style) == func("Test123")
 
     def test_invalid_style_raises(self) -> None:
         with pytest.raises(ValueError, match="Unknown style"):

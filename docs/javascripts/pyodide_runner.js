@@ -5,7 +5,6 @@
 
 class PyodideRunner {
   constructor() {
-    this.pyodide = null;
     this.loadPromise = null;
     this.installedPackages = new Set();
   }
@@ -14,7 +13,6 @@ class PyodideRunner {
    * Load Pyodide and initialize micropip using native ES module import.
    */
   async loadPyodide() {
-    if (this.pyodide) return this.pyodide;
     if (this.loadPromise) return this.loadPromise;
 
     this.loadPromise = (async () => {
@@ -22,10 +20,9 @@ class PyodideRunner {
         const { loadPyodide } = await import(
           "https://cdn.jsdelivr.net/pyodide/v314.0.8/full/pyodide.mjs"
         );
-        this.pyodide = await loadPyodide({
+        return await loadPyodide({
           packages: ["micropip"],
         });
-        return this.pyodide;
       } catch (error) {
         this.loadPromise = null;
         throw new Error(`Failed to load Pyodide: ${error.message}`);
@@ -54,19 +51,16 @@ class PyodideRunner {
   /**
    * Execute Python code and capture stdout/stderr.
    */
-  async runCode(code, packages = []) {
+  async runCode(code, packages) {
     const pyodide = await this.loadPyodide();
 
-    if (packages.length > 0) {
-      try {
-        await this.installPackages(packages);
-      } catch (error) {
-        return {
-          success: false,
-          output: "",
-          error: `Failed to install packages: ${error.message}`,
-        };
-      }
+    try {
+      await this.installPackages(packages);
+    } catch (error) {
+      return {
+        success: false,
+        error: `Failed to install packages: ${error.message}`,
+      };
     }
 
     const decoder = new TextDecoder();
@@ -79,19 +73,15 @@ class PyodideRunner {
     pyodide.setStdout({ write: writeHandler });
     pyodide.setStderr({ write: writeHandler });
 
-    const collect = () => output.join("") + decoder.decode();
-
     try {
       await pyodide.runPythonAsync(code);
       return {
         success: true,
-        output: collect(),
-        error: null,
+        output: output.join("") + decoder.decode(),
       };
     } catch (error) {
       return {
         success: false,
-        output: collect(),
         error: error.message,
       };
     }
@@ -113,11 +103,9 @@ class InteractiveCodeBlock {
   }
 
   extractCode() {
-    const codeElement = this.element.querySelector("code");
-    if (!codeElement) return "";
-    const raw = codeElement.textContent || "";
-    return raw
-      .split(/\r?\n/)
+    return this.element
+      .querySelector("code")
+      .textContent.split(/\r?\n/)
       .filter((line) => !/^\s*#\s*@pyodide\b/.test(line))
       .join("\n");
   }

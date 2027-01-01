@@ -222,9 +222,6 @@ preview = true
 docstring-code-format = true
 skip-magic-trailing-comma = false
 
-[tool.ty.environment]
-python-version = "3.12"
-
 [tool.ty.src]
 # hextools/sticker.py is a standalone uv script whose dependencies are not in
 # the project environment; `make typecheck` checks it with `uv check --script`.

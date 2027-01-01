@@ -40,9 +40,10 @@ _ITALIC: Final = "italic"
 _UPPER: Final = "upper"
 _MONOSPACE: Final = "monospace"
 
-_HEADING_TAGS = frozenset({"h1", "h2", "h3", "h4", "h5", "h6"})
+# Headings below the title: blocks like any other, in bold.
+_HEADING_TAGS = frozenset({"h2", "h3", "h4", "h5", "h6"})
 # Tags that render as their own paragraph, separated by a blank line.
-_BLOCK_TAGS = frozenset({"p", "pre", "blockquote", "table"})
+_BLOCK_TAGS = frozenset({"p", "pre", "blockquote", "table", *_HEADING_TAGS})
 _LIST_TAGS = frozenset({"ul", "ol"})
 _CELL_TAGS = frozenset({"th", "td"})
 # Tags whose children are rows and cells rather than prose, so the whitespace
@@ -57,8 +58,7 @@ _HEADER_CELL_TAG = "th"
 _LINK_TAG = "a"
 _IMAGE_TAG = "img"
 _LINE_BREAK_TAG = "br"
-# The styles each tag switches on for the text inside it. The title comes after
-# the other headings, to override their entry with its own.
+# The styles each tag switches on for the text inside it.
 _TAG_STYLES: dict[str, frozenset[_Style]] = {
     **dict.fromkeys(
         (*_HEADING_TAGS, _HEADER_CELL_TAG, "strong", "b"),
@@ -71,7 +71,7 @@ _TAG_STYLES: dict[str, frozenset[_Style]] = {
 _SKIPPED_TAGS = frozenset({"script", "style"})
 
 _BULLETS = ("•", "‣", "◦", "▪")
-_HEADING_RULE = "━" * 40
+_TITLE_RULE = "━" * 40
 _CELL_SEPARATOR = " | "
 _TRAILING_SPACE = re.compile(r"[ \t]+(?=\n)")
 
@@ -133,13 +133,10 @@ def _trim_word(word: str) -> str:
 
 def _list_start(node: LexborNode) -> int:
     """Read the first number of an ordered list, defaulting to one."""
-    start = node.attributes.get("start")
-    if start is None:
-        return 1
     try:
-        return int(start)
+        return int(node.attributes.get("start") or 1)
     except ValueError:
-        # Empty or not a number: raw HTML can spell it any way it likes.
+        # Not a number: raw HTML can spell it any way it likes.
         return 1
 
 
@@ -297,8 +294,8 @@ class Renderer:
     def _enter(self, node: LexborNode, tag: str) -> None:
         if tag in _BLOCK_TAGS:
             self._start_block(node)
-        elif tag in _HEADING_TAGS:
-            self._start_heading(node, tag)
+        elif tag == _TITLE_TAG:
+            self._start_title(node)
         elif tag in _LIST_TAGS:
             self._start_list(node, tag)
         elif tag in _CELL_TAGS:
@@ -319,8 +316,8 @@ class Renderer:
     def _exit(self, tag: str) -> None:
         if tag in _BLOCK_TAGS:
             self._emit_newlines(2)
-        elif tag in _HEADING_TAGS:
-            self._end_heading(tag)
+        elif tag == _TITLE_TAG:
+            self._end_title()
         elif tag in _LIST_TAGS:
             self._end_list()
         elif tag == _LINK_TAG:
@@ -334,16 +331,14 @@ class Renderer:
         if not _leads_a_list_item(node):
             self._emit_newlines(2)
 
-    def _start_heading(self, node: LexborNode, tag: str) -> None:
+    def _start_title(self, node: LexborNode) -> None:
         self._start_block(node)
-        if tag == _TITLE_TAG:
-            self._append(_HEADING_RULE)
-            self._emit_newlines(1)
+        self._append(_TITLE_RULE)
+        self._emit_newlines(1)
 
-    def _end_heading(self, tag: str) -> None:
-        if tag == _TITLE_TAG:
-            self._emit_newlines(1)
-            self._append(_HEADING_RULE)
+    def _end_title(self) -> None:
+        self._emit_newlines(1)
+        self._append(_TITLE_RULE)
         self._emit_newlines(2)
 
     def _start_list(self, node: LexborNode, tag: str) -> None:
