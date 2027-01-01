@@ -32,7 +32,7 @@ _ENCODING = "utf-8"
 _TEXT_TAG = "-text"
 
 # The styles a tag can switch on for the text inside it; ``_emit_text`` applies
-# them. Spelled as a type so that pushing or popping a misspelt style is a type
+# them. Spelled as a type so that listing a misspelt style for a tag is a type
 # error (``in`` checks are not narrowed, so keep those in step by hand).
 type _Style = Literal["bold", "italic", "upper", "monospace"]
 _BOLD: Final = "bold"
@@ -43,13 +43,6 @@ _MONOSPACE: Final = "monospace"
 _HEADING_TAGS = frozenset({"h1", "h2", "h3", "h4", "h5", "h6"})
 # Tags that render as their own paragraph, separated by a blank line.
 _BLOCK_TAGS = frozenset({"p", "pre", "blockquote", "table"})
-# Tags that only switch a style on for the text they wrap.
-_STYLE_TAGS: dict[str, _Style] = {
-    "strong": _BOLD,
-    "b": _BOLD,
-    "em": _ITALIC,
-    "i": _ITALIC,
-}
 _LIST_TAGS = frozenset({"ul", "ol"})
 _CELL_TAGS = frozenset({"th", "td"})
 # Tags whose children are rows and cells rather than prose, so the whitespace
@@ -64,6 +57,16 @@ _HEADER_CELL_TAG = "th"
 _LINK_TAG = "a"
 _IMAGE_TAG = "img"
 _LINE_BREAK_TAG = "br"
+# The styles each tag switches on for the text inside it. The title comes after
+# the other headings, to override their entry with its own.
+_TAG_STYLES: dict[str, frozenset[_Style]] = {
+    **dict.fromkeys(
+        (*_HEADING_TAGS, _HEADER_CELL_TAG, "strong", "b"),
+        frozenset({_BOLD}),
+    ),
+    **dict.fromkeys(("em", "i"), frozenset({_ITALIC})),
+    _TITLE_TAG: frozenset({_BOLD, _UPPER}),
+}
 # Raw HTML whose content is meant for the browser, not for the reader.
 _SKIPPED_TAGS = frozenset({"script", "style"})
 
@@ -172,14 +175,16 @@ class Renderer:
         self.mark_plain: bool = mark_plain
         # Code is just another style tag when it is to be monospaced, and plain
         # text, like any tag without a style, when it is not.
-        self.style_tags: dict[str, _Style] = (
-            {**_STYLE_TAGS, "code": _MONOSPACE} if monospace_code else _STYLE_TAGS
+        self.tag_styles: dict[str, frozenset[_Style]] = (
+            {**_TAG_STYLES, "code": frozenset({_MONOSPACE})}
+            if monospace_code
+            else _TAG_STYLES
         )
         self.out: list[str] = []
         # Newlines at the end of ``out``, tracked so that block separation
         # does not have to re-join everything rendered so far.
         self.trailing: int = 0
-        self.styles: list[_Style] = []
+        self.styles: frozenset[_Style] = frozenset()
         self.lists: list[_ListLevel] = []
         self.links: list[_Link] = []
 
@@ -205,7 +210,12 @@ class Renderer:
             return
 
         self._enter(node, tag)
+        outer = self.styles
+        styles = self.tag_styles.get(tag)
+        if styles is not None:
+            self.styles = outer | styles
         self._visit_children(node)
+        self.styles = outer
         self._exit(tag)
 
     def _visit_children(self, node: LexborNode) -> None:
@@ -292,17 +302,14 @@ class Renderer:
         elif tag in _LIST_TAGS:
             self._start_list(node, tag)
         elif tag in _CELL_TAGS:
-            self._start_cell(node, tag)
+            self._start_cell(node)
         elif tag == _ROW_TAG:
             self._emit_newlines(1)
         else:
             self._enter_inline(node, tag)
 
     def _enter_inline(self, node: LexborNode, tag: str) -> None:
-        style = self.style_tags.get(tag)
-        if style is not None:
-            self.styles.append(style)
-        elif tag == _LINK_TAG:
+        if tag == _LINK_TAG:
             self._start_link(node)
         elif tag == _IMAGE_TAG:
             self._emit_text(node.attributes.get("alt"))
@@ -316,17 +323,6 @@ class Renderer:
             self._end_heading(tag)
         elif tag in _LIST_TAGS:
             self._end_list()
-        elif tag == _HEADER_CELL_TAG:
-            # ``_start_cell`` turns a header cell bold; nothing else in a
-            # table changes the style stack.
-            self.styles.remove(_BOLD)
-        else:
-            self._exit_inline(tag)
-
-    def _exit_inline(self, tag: str) -> None:
-        style = self.style_tags.get(tag)
-        if style is not None:
-            self.styles.remove(style)
         elif tag == _LINK_TAG:
             self._end_link()
 
@@ -340,16 +336,12 @@ class Renderer:
 
     def _start_heading(self, node: LexborNode, tag: str) -> None:
         self._start_block(node)
-        self.styles.append(_BOLD)
         if tag == _TITLE_TAG:
-            self.styles.append(_UPPER)
             self._append(_HEADING_RULE)
             self._emit_newlines(1)
 
     def _end_heading(self, tag: str) -> None:
-        self.styles.remove(_BOLD)
         if tag == _TITLE_TAG:
-            self.styles.remove(_UPPER)
             self._emit_newlines(1)
             self._append(_HEADING_RULE)
         self._emit_newlines(2)
@@ -410,11 +402,9 @@ class Renderer:
         body = rendered.rstrip("\n")
         return body, len(rendered) - len(body)
 
-    def _start_cell(self, node: LexborNode, tag: str) -> None:
+    def _start_cell(self, node: LexborNode) -> None:
         if _follows_a_cell(node):
             self._append(_CELL_SEPARATOR)
-        if tag == _HEADER_CELL_TAG:
-            self.styles.append(_BOLD)
 
     def _start_link(self, node: LexborNode) -> None:
         attrs = node.attributes
@@ -536,8 +526,6 @@ def find_unstyled(text: str, *, monospace_code: bool = True) -> list[str]:
         []
 
     """
-    if not text.strip():
-        return []
     rendered = _render(text, monospace_code=monospace_code, mark_plain=True)
     # Words are split in the finished text, so a word that inline markup
     # breaks into several text nodes is still one word.

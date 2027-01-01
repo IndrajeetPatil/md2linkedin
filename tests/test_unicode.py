@@ -159,6 +159,8 @@ class TestToMonospace:
             pytest.param("café", "𝚌𝚊𝚏𝚎\u0301", id="accented"),
             pytest.param("Größe", "𝙶𝚛𝚘\u0308ß𝚎", id="umlaut-and-sharp-s"),
             pytest.param("Hello, World 123!", "𝙷𝚎𝚕𝚕𝚘, 𝚆𝚘𝚛𝚕𝚍 𝟷𝟸𝟹!", id="sentence"),
+            # No monospace Greek in Unicode
+            pytest.param("Ωμέγα", "Ωμέγα", id="greek-unchanged"),
         ],
     )
     def test_converts(self, text: str, expected: str) -> None:
@@ -199,10 +201,6 @@ def test_unmapped_characters_pass_through(
     text: str,
 ) -> None:
     assert func(text) == text
-
-
-def test_greek_has_no_monospace_form() -> None:
-    assert to_monospace("Ωμέγα") == "Ωμέγα"
 
 
 class TestApplyStyle:
