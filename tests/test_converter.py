@@ -342,14 +342,9 @@ class TestConvert:
                 id="bullet_list",
             ),
             pytest.param(
-                "- a\n  - b\n    - c\n      - d",
-                "• a\n  ‣ b\n    ◦ c\n      ▪ d\n",
-                id="nested_bullets_get_their_own_marker_per_level",
-            ),
-            pytest.param(
                 "- a\n  - b\n    - c\n      - d\n        - e",
                 "• a\n  ‣ b\n    ◦ c\n      ▪ d\n        ▪ e\n",
-                id="bullets_past_the_fourth_level_reuse_the_last_marker",
+                id="bullets_get_a_marker_per_level_and_reuse_the_last",
             ),
             # Depth comes from the parsed tree, not from the indentation width.
             pytest.param(

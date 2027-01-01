@@ -49,11 +49,8 @@ if [[ $version != "actions-lock version $expected_version" ]]; then
 fi
 
 case ${1-} in
-  --verify-local)
-    gh actions-lock --verify-local
-    ;;
-  --verify)
-    gh actions-lock --verify
+  --verify | --verify-local)
+    gh actions-lock "$1"
     ;;
   *)
     gh actions-lock --no-interactive --no-narrow
